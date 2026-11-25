@@ -1,0 +1,3608 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>בינינו — קלפי שיח בצבעי מים</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Frank+Ruhl+Libre:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       פלטת צבעי מים חמימה וטקסטורת נייר כותנה ללא שום מסגרות או גבולות
+       ========================================================================= */
+    :root {
+      --paper-ivory: #FAF5EE;
+      --ink-charcoal: #2C2724;
+      --ink-muted: #6B615A;
+      --terracotta: #D9826C;
+      --sage: #6E8F76;
+      --ochre: #C89B54;
+      --rose: #C47A84;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      border: none !important;
+      outline: none !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      max-height: 100dvh;
+      width: 100%;
+      font-family: 'Assistant', sans-serif;
+      background-color: var(--paper-ivory);
+      color: var(--ink-charcoal);
+      overflow: hidden;
+      user-select: none;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* התאמת מעטפת האפליקציה לגובה דינמי של מובייל ולאזורי מגע בטוחים */
+    .mobile-app-frame {
+      height: 100dvh;
+      max-height: 100dvh;
+      padding-top: max(10px, env(safe-area-inset-top));
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+      padding-left: max(14px, env(safe-area-inset-left));
+      padding-right: max(14px, env(safe-area-inset-right));
+    }
+
+    /* רצועת כותרת עליונה אחידה ונקייה בצבעי מים ללא קופסאות נפרדות */
+    .unified-watercolor-header {
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(235, 198, 174, 0.42) 0%, transparent 72%),
+        radial-gradient(ellipse at 82% 50%, rgba(184, 206, 188, 0.40) 0%, transparent 72%),
+        rgba(248, 240, 230, 0.72);
+      backdrop-filter: blur(6px);
+      border-radius: 180px 16px 190px 18px / 18px 190px 16px 180px;
+      min-height: 44px;
+    }
+
+    /* כפתור החלפת שאלה גדול ונוח למגע במובייל */
+    .swap-question-btn {
+      min-height: 44px;
+      padding: 9px 18px;
+      font-size: 0.95rem;
+      background:
+        radial-gradient(ellipse at 24% 40%, rgba(236, 186, 160, 0.78) 0%, transparent 70%),
+        radial-gradient(ellipse at 78% 60%, rgba(226, 194, 148, 0.72) 0%, transparent 74%),
+        rgba(247, 232, 216, 0.92);
+      box-shadow: 0 6px 18px -8px rgba(175, 118, 78, 0.35);
+    }
+
+    /* מטרות מגע נוחות למובייל (מינימום 48px) */
+    .touch-action-btn {
+      min-height: 50px;
+    }
+
+    .font-serif-editorial {
+      font-family: 'Frank Ruhl Libre', serif;
+    }
+
+    /* טקסטורת נייר צבעי מים עדינה על כל המסך */
+    .paper-grain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.34;
+      mix-blend-mode: multiply;
+    }
+
+    /* כתמי צבעי מים אורגניים ברקע שנושמים בעדינות */
+    @keyframes washDriftA {
+      0%, 100% { transform: translate(0px, 0px) scale(1) rotate(0deg); }
+      50% { transform: translate(16px, -12px) scale(1.06) rotate(4deg); }
+    }
+
+    @keyframes washDriftB {
+      0%, 100% { transform: translate(0px, 0px) scale(1) rotate(0deg); }
+      50% { transform: translate(-18px, 14px) scale(1.05) rotate(-5deg); }
+    }
+
+    .wc-blob-a {
+      animation: washDriftA 14s ease-in-out infinite;
+    }
+
+    .wc-blob-b {
+      animation: washDriftB 17s ease-in-out infinite;
+    }
+
+    /* סיבוב פיזי של הבמה המרכזית על השולחן (0 או 180 מעלות) */
+    .rotatable-stage {
+      transition: transform 0.78s cubic-bezier(0.32, 1.25, 0.58, 1);
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    /* משטח התוכן המרכזי — שקוף לחלוטין על נייר הכותנה ללא מסגרת או קופסה */
+    .watercolor-stage-surface {
+      background: transparent;
+      border: none !important;
+      box-shadow: none !important;
+    }
+
+    /* =========================================================================
+       כפתורי משיכת מכחול אורגניים (Hand-Painted Brushstroke Buttons)
+       ========================================================================= */
+    .brush-btn {
+      position: relative;
+      border: none !important;
+      border-radius: 255px 18px 225px 22px / 22px 225px 18px 255px;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+      cursor: pointer;
+    }
+
+    .brush-btn-alt {
+      border-radius: 19px 245px 21px 235px / 235px 21px 245px 19px;
+    }
+
+    .brush-btn-pill {
+      border-radius: 140px 14px 160px 16px / 16px 160px 14px 140px;
+    }
+
+    .brush-btn:hover {
+      filter: brightness(1.03) saturate(1.06);
+      transform: translateY(-1px) scale(1.01);
+    }
+
+    .brush-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* משיכות צבעי מים לכפתורים שונים */
+    .brush-wash-terracotta {
+      background:
+        radial-gradient(ellipse at 22% 35%, rgba(235, 152, 130, 0.94) 0%, transparent 68%),
+        radial-gradient(ellipse at 78% 65%, rgba(206, 154, 92, 0.92) 0%, transparent 72%),
+        linear-gradient(102deg, #D9826C 0%, #C89B54 100%);
+      box-shadow: 0 10px 26px -10px rgba(185, 110, 86, 0.42);
+    }
+
+    .brush-wash-sage {
+      background:
+        radial-gradient(ellipse at 25% 30%, rgba(132, 168, 140, 0.95) 0%, transparent 70%),
+        radial-gradient(ellipse at 80% 70%, rgba(164, 192, 168, 0.92) 0%, transparent 72%),
+        linear-gradient(105deg, #6E8F76 0%, #8AA68E 100%);
+      box-shadow: 0 10px 26px -10px rgba(98, 134, 106, 0.38);
+    }
+
+    .brush-wash-rose {
+      background:
+        radial-gradient(ellipse at 20% 40%, rgba(212, 140, 150, 0.95) 0%, transparent 70%),
+        radial-gradient(ellipse at 82% 60%, rgba(226, 152, 134, 0.92) 0%, transparent 72%),
+        linear-gradient(100deg, #C47A84 0%, #D9826C 100%);
+      box-shadow: 0 10px 26px -10px rgba(182, 110, 120, 0.38);
+    }
+
+    .brush-wash-soft-cream {
+      background:
+        radial-gradient(ellipse at 18% 50%, rgba(238, 214, 186, 0.58) 0%, transparent 72%),
+        radial-gradient(ellipse at 85% 45%, rgba(232, 188, 174, 0.48) 0%, transparent 75%),
+        rgba(246, 236, 224, 0.85);
+    }
+
+    .brush-wash-soft-sage {
+      background:
+        radial-gradient(ellipse at 22% 45%, rgba(184, 204, 186, 0.58) 0%, transparent 72%),
+        radial-gradient(ellipse at 82% 55%, rgba(214, 226, 212, 0.55) 0%, transparent 75%),
+        rgba(236, 244, 237, 0.85);
+    }
+
+    .brush-wash-soft-peach {
+      background:
+        radial-gradient(ellipse at 20% 45%, rgba(236, 182, 168, 0.55) 0%, transparent 72%),
+        radial-gradient(ellipse at 84% 55%, rgba(236, 206, 170, 0.50) 0%, transparent 75%),
+        rgba(250, 238, 231, 0.85);
+    }
+
+    .brush-wash-soft-rose {
+      background:
+        radial-gradient(ellipse at 20% 45%, rgba(226, 182, 188, 0.55) 0%, transparent 72%),
+        radial-gradient(ellipse at 84% 55%, rgba(238, 202, 192, 0.50) 0%, transparent 75%),
+        rgba(249, 236, 238, 0.85);
+    }
+
+    /* שדות קלט אורגניים ללא גבולות */
+    .watercolor-input {
+      border: none !important;
+      border-radius: 180px 16px 190px 18px / 18px 190px 16px 180px;
+      background: rgba(255, 252, 247, 0.78);
+    }
+
+    /* =========================================================================
+       הנפשת כניסת קלף והנפשת מילים זורמת כמו דיו על נייר (Word-by-Word Ink Flow)
+       ========================================================================= */
+    @keyframes cardSettle {
+      0% {
+        opacity: 0;
+        transform: scale(0.97) translateY(8px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .animate-card {
+      animation: cardSettle 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes inkWordFlow {
+      0% {
+        opacity: 0;
+        filter: blur(5px);
+        transform: translateY(10px) scale(0.94);
+      }
+      65% {
+        opacity: 0.92;
+        filter: blur(0.6px);
+      }
+      100% {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .wc-word {
+      display: inline-block;
+      opacity: 0;
+      animation: inkWordFlow 0.55s cubic-bezier(0.2, 0.85, 0.32, 1) forwards;
+      animation-delay: calc(var(--i, 0) * 52ms);
+      will-change: transform, opacity, filter;
+    }
+
+    .wc-word-fast {
+      display: inline-block;
+      opacity: 0;
+      animation: inkWordFlow 0.34s cubic-bezier(0.2, 0.9, 0.32, 1) forwards;
+      animation-delay: calc(var(--i, 0) * 36ms);
+    }
+
+    /* הנפשת פריחת פיגמנט בתוצאות */
+    @keyframes pigmentBloom {
+      0% {
+        opacity: 0;
+        transform: scale(0.55);
+      }
+      60% {
+        opacity: 0.95;
+        transform: scale(1.05);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .animate-pigment-bloom {
+      animation: pigmentBloom 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* הנפשת קו מכחול שמצייר את עצמו */
+    @keyframes brushDraw {
+      0% {
+        stroke-dashoffset: 260;
+        opacity: 0.2;
+      }
+      100% {
+        stroke-dashoffset: 0;
+        opacity: 1;
+      }
+    }
+
+    .brush-stroke-path {
+      stroke-dasharray: 260;
+      stroke-dashoffset: 260;
+      animation: brushDraw 0.85s cubic-bezier(0.25, 0.9, 0.35, 1) 0.15s forwards;
+    }
+
+    /* כניסה מדורגת לחלוניות תגובה */
+    @keyframes slipReveal {
+      0% {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-slip-1 {
+      opacity: 0;
+      animation: slipReveal 0.48s ease-out 0.16s forwards;
+    }
+    .animate-slip-2 {
+      opacity: 0;
+      animation: slipReveal 0.48s ease-out 0.32s forwards;
+    }
+    .animate-slip-3 {
+      opacity: 0;
+      animation: slipReveal 0.48s ease-out 0.48s forwards;
+    }
+
+    /* ציורי צבעי מים גדולים מתמזגים ישירות על נייר הכותנה ללא רקע משלהם */
+    .wc-painting-transparent {
+      mix-blend-mode: multiply;
+      background: transparent !important;
+      pointer-events: none;
+    }
+
+    @keyframes floatBotanical {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(1.5deg); }
+    }
+
+    @keyframes swayBotanical {
+      0%, 100% { transform: rotate(-2.5deg); }
+      50% { transform: rotate(2.5deg); }
+    }
+
+    @keyframes flickerCandle {
+      0%, 100% { transform: scaleY(1) scaleX(1); opacity: 0.92; }
+      50% { transform: scaleY(1.12) scaleX(0.92); opacity: 1; }
+    }
+
+    .svg-float {
+      animation: floatBotanical 4.2s ease-in-out infinite;
+    }
+
+    .svg-sway {
+      animation: swayBotanical 3.8s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+    /* גופן גדול ומרווח לשאלות מותאם בדיוק לגובה מסך טלפון ללא גלילה מיותרת */
+    .hero-question-text {
+      font-family: 'Frank Ruhl Libre', serif;
+      font-size: clamp(1.65rem, 6.4vw, 2.55rem);
+      line-height: 1.22;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-blitz-text {
+      font-family: 'Frank Ruhl Libre', serif;
+      font-size: clamp(1.95rem, 7.5vw, 2.95rem);
+      line-height: 1.18;
+      letter-spacing: -0.015em;
+    }
+
+    /* התאמת גודל ציורי צבעי מים לגובה מסך נייד */
+    .mobile-painting-wrap svg {
+      width: clamp(150px, 42vw, 210px) !important;
+      height: clamp(118px, 31vw, 168px) !important;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(168, 146, 130, 0.30);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center relative">
+
+  <!-- שכבת רקע אורגנית של כתמי צבעי מים -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+    <svg class="w-full h-full" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <filter id="wc-blur-large" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="55" />
+        </filter>
+        <filter id="wc-edge-organic" x="-15%" y="-15%" width="130%" height="130%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="9" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        <filter id="paper-texture">
+          <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="3" stitchTiles="stitch" />
+          <feColorMatrix type="saturate" values="0" />
+        </filter>
+      </defs>
+
+      <!-- כתם טרקוטה/אפרסק חמים -->
+      <path class="wc-blob-a" filter="url(#wc-blur-large)" fill="#E8A598" fill-opacity="0.30"
+        d="M110,90 C230,40 340,120 310,230 C280,340 130,360 60,260 C-10,160 -10,140 110,90 Z" />
+
+      <!-- כתם מרווה עדין -->
+      <path class="wc-blob-b" filter="url(#wc-blur-large)" fill="#B8C9B9" fill-opacity="0.34"
+        d="M620,160 C740,140 810,260 760,380 C710,500 560,480 510,370 C460,260 500,180 620,160 Z" />
+
+      <!-- כתם אוכרה/דבש בהיר -->
+      <path class="wc-blob-a" filter="url(#wc-blur-large)" fill="#E6C79C" fill-opacity="0.32"
+        d="M180,680 C310,640 410,740 370,860 C330,980 150,970 90,860 C30,750 50,720 180,680 Z" />
+
+      <!-- כתם ורוד-עתיק מעודן -->
+      <path class="wc-blob-b" filter="url(#wc-blur-large)" fill="#DFB2B8" fill-opacity="0.28"
+        d="M640,650 C760,620 830,740 770,870 C710,1000 540,950 510,830 C480,710 520,680 640,650 Z" />
+    </svg>
+  </div>
+
+  <!-- טקסטורת גרעון נייר כותנה -->
+  <svg class="paper-grain-overlay" width="100%" height="100%" aria-hidden="true">
+    <rect width="100%" height="100%" filter="url(#paper-texture)" />
+  </svg>
+
+  <!-- מעטפת המשחק מותאמת למובייל במרכז השולחן ללא מסגרות -->
+  <div id="app-shell" class="mobile-app-frame relative w-full max-w-md mx-auto flex flex-col justify-between overflow-hidden z-10">
+
+    <!-- רצועת כותרת עליונה אחידה ונקייה — ללא ריבועים נפרדים -->
+    <header id="top-bar" class="unified-watercolor-header w-full flex items-center justify-between px-3.5 py-1.5 text-xs z-10 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="header-turn-dot" class="w-2.5 h-2.5 rounded-full bg-[#D9826C] shrink-0 transition-colors"></span>
+        <span id="header-unified-status" class="font-bold text-sm text-[#2C2724] truncate">
+          בינינו • שיח זוגי
+        </span>
+      </div>
+
+      <div id="header-game-actions" class="hidden items-center gap-3 shrink-0">
+        <button
+          id="btn-manual-flip"
+          type="button"
+          onclick="manualFlipStage()"
+          class="inline-flex items-center gap-1 py-1.5 px-2 text-xs font-bold text-[#6B5A4E] active:scale-95 transition-transform"
+          title="סובב מסך ידנית"
+        >
+          <svg class="w-4 h-4 text-[#8A6D56]" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>סובב</span>
+        </button>
+
+        <span class="text-[#C7B8AA] text-sm select-none">|</span>
+
+        <button
+          id="btn-end-evening"
+          type="button"
+          onclick="openEndSummary()"
+          class="py-1.5 px-1.5 text-xs font-bold text-[#8A4636] active:scale-95 transition-transform"
+        >
+          סיום
+        </button>
+      </div>
+    </header>
+
+    <!-- הבמה המסתובבת 180 מעלות בין בני הזוג — שקופה ללא קופסה -->
+    <main id="rotating-stage" class="rotatable-stage flex-1 my-1 flex flex-col justify-center min-h-0">
+      <div
+        id="card-container"
+        class="watercolor-stage-surface w-full h-full px-1 sm:px-3 py-0.5 flex flex-col justify-between relative overflow-hidden"
+      >
+        <!-- תוכן הקלף הדינמי מוזרק לכאן -->
+      </div>
+    </main>
+
+    <!-- שורת זכויות יוצרים עדינה בתחתית המסך -->
+    <footer id="app-footer" class="w-full text-center text-[11px] font-medium text-[#8C7F75] tracking-wide pt-0.5 shrink-0 select-none">
+      זכויות יוצרים: ארונסון · 054-6625434
+    </footer>
+
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * ציורי צבעי מים גדולים ושקופים ללא רקע משלהם
+     * משתמשים ב-mix-blend-mode: multiply ובפילטר קצוות אורגניים להתמזגות בנייר
+     * =========================================================================
+     */
+    const WATERCOLOR_PAINTINGS = {
+      homeHero: `
+        <svg class="w-64 h-52 sm:w-72 sm:h-56 mx-auto wc-painting-transparent svg-float" viewBox="0 0 300 220" fill="none">
+          <g filter="url(#wc-edge-organic)">
+            <ellipse cx="150" cy="112" rx="112" ry="68" fill="#E8A598" fill-opacity="0.26" />
+            <ellipse cx="164" cy="106" rx="90" ry="56" fill="#B8C9B9" fill-opacity="0.28" />
+            <ellipse cx="136" cy="122" rx="84" ry="48" fill="#E6C79C" fill-opacity="0.24" />
+            <!-- ענף זית פורח במרכז -->
+            <path class="svg-sway" d="M74 156C116 136 168 104 226 62" stroke="#6E8F76" stroke-width="4.2" stroke-linecap="round" />
+            <ellipse cx="106" cy="134" rx="15" ry="7" transform="rotate(-38 106 134)" fill="#7D9E86" fill-opacity="0.78" />
+            <ellipse cx="136" cy="132" rx="14" ry="6.5" transform="rotate(24 136 132)" fill="#8AA68E" fill-opacity="0.76" />
+            <ellipse cx="162" cy="100" rx="15" ry="7" transform="rotate(-34 162 100)" fill="#7D9E86" fill-opacity="0.80" />
+            <ellipse cx="192" cy="96" rx="14" ry="6.5" transform="rotate(22 192 96)" fill="#6E8F76" fill-opacity="0.76" />
+            <!-- שני לבבות צבעי מים עדינים שלובים -->
+            <path d="M126 88C126 76 111 72 104 82C97 72 82 76 82 88C82 102 104 114 104 114C104 114 126 102 126 88Z" fill="#D9826C" fill-opacity="0.62" />
+            <path d="M222 128C222 118 209 114 203 123C197 114 184 118 184 128C184 140 203 150 203 150C203 150 222 140 222 128Z" fill="#C47A84" fill-opacity="0.60" />
+            <!-- ניצן פריחה חמים -->
+            <circle cx="226" cy="62" r="14" fill="#D9826C" fill-opacity="0.74" />
+            <circle cx="214" cy="70" r="11" fill="#E6B288" fill-opacity="0.76" />
+            <circle cx="224" cy="66" r="5" fill="#C89B54" fill-opacity="0.90" />
+          </g>
+        </svg>
+      `,
+      shabbat: `
+        <svg class="w-52 h-44 sm:w-60 sm:h-48 mx-auto wc-painting-transparent svg-float" viewBox="0 0 260 200" fill="none">
+          <g filter="url(#wc-edge-organic)">
+            <ellipse cx="130" cy="112" rx="86" ry="54" fill="#F2D7AE" fill-opacity="0.34" />
+            <ellipse cx="144" cy="96" rx="64" ry="42" fill="#EBB4A6" fill-opacity="0.24" />
+            <!-- פמוט שמאלי -->
+            <path d="M95 88C95 85 103 85 103 88L105 144C105 147 93 147 93 144L95 88Z" fill="#D59B56" fill-opacity="0.82" />
+            <ellipse cx="99" cy="147" rx="18" ry="5.5" fill="#C48540" fill-opacity="0.78" />
+            <ellipse cx="99" cy="87" rx="11" ry="3.5" fill="#C48540" fill-opacity="0.75" />
+            <!-- פמוט ימני -->
+            <path d="M157 88C157 85 165 85 165 88L167 144C167 147 155 147 155 144L157 88Z" fill="#D59B56" fill-opacity="0.82" />
+            <ellipse cx="161" cy="147" rx="18" ry="5.5" fill="#C48540" fill-opacity="0.78" />
+            <ellipse cx="161" cy="87" rx="11" ry="3.5" fill="#C48540" fill-opacity="0.75" />
+            <!-- הילות אור -->
+            <circle cx="99" cy="64" r="22" fill="#F6C978" fill-opacity="0.35" />
+            <circle cx="161" cy="64" r="22" fill="#F6C978" fill-opacity="0.35" />
+            <!-- להבות -->
+            <path class="svg-flame" d="M99 44C99 44 109 60 109 68C109 74 104.5 78 99 78C93.5 78 89 74 89 68C89 60 99 44 99 44Z" fill="#E4844C" fill-opacity="0.88" />
+            <path class="svg-flame" d="M161 44C161 44 171 60 171 68C171 74 166.5 78 161 78C155.5 78 151 74 151 68C151 60 161 44 161 44Z" fill="#E4844C" fill-opacity="0.88" />
+          </g>
+        </svg>
+      `,
+      coffee: `
+        <svg class="w-52 h-44 sm:w-60 sm:h-48 mx-auto wc-painting-transparent svg-float" viewBox="0 0 260 200" fill="none">
+          <g filter="url(#wc-edge-organic)">
+            <ellipse cx="132" cy="118" rx="88" ry="52" fill="#EAB3A2" fill-opacity="0.28" />
+            <ellipse cx="116" cy="108" rx="68" ry="44" fill="#E8CA9E" fill-opacity="0.28" />
+            <!-- אדי קפה -->
+            <path class="svg-sway" d="M96 74C96 63 106 60 106 49" stroke="#C67D66" stroke-width="3.2" stroke-linecap="round" stroke-opacity="0.65"/>
+            <path class="svg-sway" d="M114 70C114 58 124 55 124 44" stroke="#C67D66" stroke-width="3.2" stroke-linecap="round" stroke-opacity="0.65"/>
+            <path class="svg-sway" d="M154 76C154 65 163 62 163 52" stroke="#859E88" stroke-width="3" stroke-linecap="round" stroke-opacity="0.65"/>
+            <!-- ספל שמאלי גדול -->
+            <path d="M74 88H136V116C136 134 122 148 105 148C88 148 74 134 74 116V88Z" fill="#D9826C" fill-opacity="0.78" />
+            <path d="M136 96H145C152 96 157 101 157 108C157 115 152 120 145 120H136" stroke="#C06A54" stroke-width="4.5" stroke-linecap="round" />
+            <!-- ספל ימני -->
+            <path d="M132 98H184V121C184 136 172 148 158 148C144 148 132 136 132 121V98Z" fill="#7D9E86" fill-opacity="0.76" />
+            <path d="M184 105H191C197 105 201 109 201 115C201 121 197 125 191 125H184" stroke="#5E8067" stroke-width="4" stroke-linecap="round" />
+            <!-- צלוחית משותפת -->
+            <ellipse cx="132" cy="152" rx="74" ry="8" fill="#C89B54" fill-opacity="0.45" />
+          </g>
+        </svg>
+      `,
+      travel: `
+        <svg class="w-56 h-44 sm:w-64 sm:h-48 mx-auto wc-painting-transparent svg-float" viewBox="0 0 260 200" fill="none">
+          <g filter="url(#wc-edge-organic)">
+            <ellipse cx="130" cy="115" rx="95" ry="52" fill="#B8C9B9" fill-opacity="0.32" />
+            <!-- שמש צבעי מים -->
+            <circle cx="176" cy="64" r="22" fill="#E6C288" fill-opacity="0.62" />
+            <!-- הרים בשכבות -->
+            <path d="M46 144L98 74L142 126L172 90L218 144H46Z" fill="#7D9E86" fill-opacity="0.68" />
+            <path d="M84 144L134 86L186 144H84Z" fill="#5D8066" fill-opacity="0.58" />
+            <!-- נחל מתפתל -->
+            <path d="M126 144C120 156 144 162 134 174" stroke="#8EB3BA" stroke-width="6" stroke-linecap="round" stroke-opacity="0.65" />
+          </g>
+        </svg>
+      `,
+      home: `
+        <svg class="w-52 h-44 sm:w-60 sm:h-48 mx-auto wc-painting-transparent svg-float" viewBox="0 0 260 200" fill="none">
+          <g filter="url(#wc-edge-organic)">
+            <ellipse cx="130" cy="114" rx="88" ry="54" fill="#B8C9B9" fill-opacity="0.30" />
+            <ellipse cx="136" cy="108" rx="64" ry="44" fill="#E6C79C" fill-opacity="0.25" />
+            <!-- גוף הבית -->
+            <path d="M78 104L130 58L182 104V152H78V104Z" fill="#88A890" fill-opacity="0.68" />
+            <!-- גג רך -->
+            <path d="M68 106L130 52L192 106" stroke="#5A7A63" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.82"/>
+            <!-- ענף זית -->
+            <path class="svg-sway" d="M60 154C96 144 164 144 202 154" stroke="#6E8F76" stroke-width="3.5" stroke-linecap="round" />
+            <ellipse cx="95" cy="145" rx="9" ry="4.5" transform="rotate(-24 95 145)" fill="#7D9E86" fill-opacity="0.8" />
+            <ellipse cx="130" cy="142" rx="9" ry="4.5" transform="rotate(15 130 142)" fill="#7D9E86" fill-opacity="0.8" />
+            <ellipse cx="165" cy="145" rx="9" ry="4.5" transform="rotate(-18 165 145)" fill="#7D9E86" fill-opacity="0.8" />
+          </g>
+        </svg>
+      `,
+      music: `
+        <svg class="w-52 h-44 sm:w-60 sm:h-48 mx-auto wc-painting-transparent svg-sway" viewBox="0 0 260 200" fill="none">
+          <g filter="url(#wc-edge-organic)">
+            <ellipse cx="130" cy="106" rx="84" ry="54" fill="#DFB2B8" fill-opacity="0.30" />
+            <ellipse cx="144" cy="112" rx="62" ry="42" fill="#E8A598" fill-opacity="0.22" />
+            <path d="M108 134V66L164 54V122" stroke="#B66B76" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.85"/>
+            <path d="M108 82L164 70" stroke="#B66B76" stroke-width="4" stroke-linecap="round" stroke-opacity="0.65"/>
+            <ellipse cx="96" cy="136" rx="15" ry="11" transform="rotate(-18 96 136)" fill="#C47A84" fill-opacity="0.85" />
+            <ellipse cx="152" cy="124" rx="15" ry="11" transform="rotate(-18 152 124)" fill="#C47A84" fill-opacity="0.85" />
+          </g>
+        </svg>
+      `,
+      books: `
+        <svg class="w-52 h-44 sm:w-60 sm:h-48 mx-auto wc-painting-transparent svg-float" viewBox="0 0 260 200" fill="none">
+          <g filter="url(#wc-edge-organic)">
+            <ellipse cx="130" cy="112" rx="88" ry="52" fill="#E6C79C" fill-opacity="0.32" />
+            <!-- ספר פתוח -->
+            <path d="M66 78C86 72 112 75 130 85C148 75 174 72 194 78V142C174 136 148 139 130 149C112 139 86 136 66 142V78Z" fill="#F7EFE4" fill-opacity="0.85" stroke="#B68B52" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M130 85V149" stroke="#B68B52" stroke-width="3"/>
+            <path d="M82 96C95 94 108 96 118 100" stroke="#C89B54" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.7"/>
+            <path d="M82 110C95 108 108 110 118 114" stroke="#C89B54" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.7"/>
+            <path d="M142 100C152 96 165 94 178 96" stroke="#C89B54" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.7"/>
+          </g>
+        </svg>
+      `,
+      food: `
+        <svg class="w-52 h-44 sm:w-60 sm:h-48 mx-auto wc-painting-transparent svg-float" viewBox="0 0 260 200" fill="none">
+          <g filter="url(#wc-edge-organic)">
+            <ellipse cx="130" cy="114" rx="88" ry="52" fill="#E8A598" fill-opacity="0.28" />
+            <!-- חלה קלועה בצבעי מים -->
+            <ellipse cx="130" cy="114" rx="64" ry="28" fill="#DDA15E" fill-opacity="0.78" />
+            <path d="M84 114C96 96 112 96 122 114C132 132 148 132 160 114" stroke="#B87A38" stroke-width="4.5" stroke-linecap="round" stroke-opacity="0.75"/>
+            <path d="M102 114C114 96 130 96 140 114C150 132 164 130 176 114" stroke="#B87A38" stroke-width="4.5" stroke-linecap="round" stroke-opacity="0.75"/>
+          </g>
+        </svg>
+      `,
+      compliment: `
+        <svg class="w-52 h-44 sm:w-60 sm:h-48 mx-auto wc-painting-transparent svg-float" viewBox="0 0 260 200" fill="none">
+          <g filter="url(#wc-edge-organic)">
+            <ellipse cx="130" cy="106" rx="86" ry="56" fill="#DFB2B8" fill-opacity="0.30" />
+            <ellipse cx="144" cy="98" rx="64" ry="44" fill="#E8A598" fill-opacity="0.22" />
+            <!-- ענף פורח -->
+            <path class="svg-sway" d="M84 152C104 124 128 96 168 62" stroke="#6E8F76" stroke-width="4" stroke-linecap="round" />
+            <ellipse cx="112" cy="126" rx="14" ry="7" transform="rotate(-38 112 126)" fill="#7D9E86" fill-opacity="0.78" />
+            <ellipse cx="138" cy="102" rx="14" ry="7" transform="rotate(25 138 102)" fill="#7D9E86" fill-opacity="0.78" />
+            <!-- פרח צבעי מים -->
+            <circle cx="168" cy="62" r="16" fill="#D9826C" fill-opacity="0.78" />
+            <circle cx="154" cy="70" r="13" fill="#C47A84" fill-opacity="0.74" />
+            <circle cx="176" cy="76" r="13" fill="#E6B288" fill-opacity="0.78" />
+            <circle cx="166" cy="69" r="6" fill="#C89B54" fill-opacity="0.9" />
+          </g>
+        </svg>
+      `,
+      blitz: `
+        <svg class="w-52 h-44 sm:w-60 sm:h-48 mx-auto wc-painting-transparent svg-sway" viewBox="0 0 260 200" fill="none">
+          <g filter="url(#wc-edge-organic)">
+            <ellipse cx="130" cy="104" rx="84" ry="54" fill="#E6C79C" fill-opacity="0.32" />
+            <!-- שעון חול צבעי מים -->
+            <path d="M98 54H162" stroke="#B68B52" stroke-width="5" stroke-linecap="round" />
+            <path d="M98 154H162" stroke="#B68B52" stroke-width="5" stroke-linecap="round" />
+            <path d="M104 56C104 82 130 96 130 104C130 112 104 126 104 152H156C156 126 130 112 130 104C130 96 156 82 156 56H104Z" fill="#E8A598" fill-opacity="0.52" />
+            <path d="M112 148C118 134 142 134 148 148H112Z" fill="#D9826C" fill-opacity="0.82" />
+          </g>
+        </svg>
+      `,
+      us: `
+        <svg class="w-56 h-44 sm:w-64 sm:h-48 mx-auto wc-painting-transparent svg-float" viewBox="0 0 260 200" fill="none">
+          <g filter="url(#wc-edge-organic)">
+            <ellipse cx="130" cy="104" rx="92" ry="54" fill="#B8C9B9" fill-opacity="0.26" />
+            <!-- שתי טבעות מכחול שלובות -->
+            <circle cx="108" cy="104" r="42" stroke="#D9826C" stroke-width="8" stroke-opacity="0.72" />
+            <circle cx="152" cy="104" r="42" stroke="#6E8F76" stroke-width="8" stroke-opacity="0.72" />
+          </g>
+        </svg>
+      `
+    };
+
+    /**
+     * עיטור קו מכחול עדין להפרדה בין כותרות וטקסטים
+     */
+    const BRUSH_DIVIDER_SVG = `
+      <svg class="w-40 h-3.5 mx-auto my-1.5 overflow-visible" viewBox="0 0 180 12" fill="none">
+        <path class="brush-stroke-path" d="M6 7C48 3 132 3 174 7" stroke="#D9826C" stroke-width="2.8" stroke-linecap="round" stroke-opacity="0.62"/>
+        <path class="brush-stroke-path" d="M36 10C75 8 112 8 148 10" stroke="#B8C9B9" stroke-width="2" stroke-linecap="round" stroke-opacity="0.68"/>
+      </svg>
+    `;
+
+    /**
+     * =========================================================================
+     * פונקציית הנפשת מילים (Word-by-Word Watercolor Ink Animation)
+     * =========================================================================
+     */
+    function animateWordsHtml(text, fast = false) {
+      if (!text) return "";
+      const cls = fast ? "wc-word-fast" : "wc-word";
+      const words = text.trim().split(/\s+/);
+      return words
+        .map((w, idx) => `<span class="${cls}" style="--i:${idx}">${w}</span>`)
+        .join(" ");
+    }
+
+    /**
+     * =========================================================================
+     * מנוע הטיה מגדרית ושמית בעברית (Gender & Personalization Engine)
+     * =========================================================================
+     */
+    function personalizeText(template, activePlayerObj, partnerPlayerObj) {
+      if (!template) return "";
+      const isActiveMale = activePlayerObj.gender === "M";
+      const isPartnerMale = partnerPlayerObj.gender === "M";
+
+      let out = template
+        .replace(/\{me\}/g, activePlayerObj.name)
+        .replace(/\{partner\}/g, partnerPlayerObj.name);
+
+      out = out.replace(/\{p:\[([^|\]]+)\|([^\]]+)\]\}/g, (_, mForm, fForm) =>
+        isPartnerMale ? mForm : fForm
+      );
+
+      out = out.replace(/\[([^|\]]+)\|([^\]]+)\]/g, (_, mForm, fForm) =>
+        isActiveMale ? mForm : fForm
+      );
+
+      return out;
+    }
+
+    /**
+     * =========================================================================
+     * מאגר השאלות והמשימות — ללא אימוג׳ים כלל, מותאם מגדרית ולאווירה דתית
+     * =========================================================================
+     */
+    const QUESTION_BANK = {
+      // ================== 1. דייטים ראשונים ==================
+      first_dates: {
+        light: [
+          {
+            icon: "shabbat",
+            q: "{me}, מה המאכל של שבת שבשבילו [אתה מוכן|את מוכנה] לחכות כל השבוע?",
+            followup: "חמין, דגים חריפים, קוגל או דווקא עוגת שמרים של שבת בבוקר?"
+          },
+          {
+            icon: "food",
+            q: "{me}, אם היית [פותח|פותחת] מסעדה כשרה למהדרין — מה הייתה מנת הדגל בתפריט?",
+            followup: "בשרי מושקע, חלבי מפנק או בכלל מאפייה שכונתית?"
+          },
+          {
+            icon: "travel",
+            q: "איזה טיול או מסע בארץ זכור לך כחוויה הכי מצחיקה שהייתה לך, {me}?",
+            followup: "[אתה|את] יותר טיפוס של מסלולי מים בצפון או מדבר ונופים בדרום?"
+          },
+          {
+            icon: "music",
+            q: "איזה שיר תמיד מקפיץ אותך לרחבה בחתונות ואירועים, {me}?",
+            followup: "מעגלים סוערים או ריקודים רגועים מהצד?"
+          },
+          {
+            icon: "coffee",
+            q: "מה הדבר הכי מפתיע שאנשים מגלים עליך אחרי שהם מכירים אותך קצת?",
+            followup: "האם הרושם הראשוני עליך בדרך כלל קולע או לגמרי הפוך?"
+          },
+          {
+            icon: "books",
+            q: "איזה כישרון קטן וחסר תועלת לחלוטין יש לך שהיית [מציג|מציגה] בתחרות כישרונות?",
+            followup: "אפשר לקבל הדגמה קצרה עכשיו ליד השולחן?"
+          },
+          {
+            icon: "food",
+            q: "{me}, איזה קינוח היית [מוכן|מוכנה] לאכול גם מיד אחרי סעודת שבת ענקית?",
+            followup: "קומפוט מסורתי, סופלה שוקולד חם או פירות טריים?"
+          },
+          {
+            icon: "coffee",
+            q: "מה הדבר הכי מצחיק שקרה לך אי פעם באירוע משפחתי או בחתונה, {me}?",
+            followup: "איך הצלחת לצאת מהסיטואציה בכבוד?"
+          },
+          {
+            icon: "travel",
+            q: "{me}, אם היית [מקבל|מקבלת] כרטיס טיסה פתוח לכל יעד בעולם עם אוכל כשר בשפע — לאן היית [טס|טסה] מחר בבוקר?",
+            followup: "מה הדבר הראשון שהיית [עושה|עושה] שם?"
+          },
+          {
+            icon: "books",
+            q: "איזו המצאה יומיומית פשוטה [אתה מודה|את מודה] עליה בכל יום מחדש?",
+            followup: "ווייז, מכונת קפה, מדיח כלים או פלטה של שבת?"
+          },
+          {
+            icon: "shabbat",
+            q: "{me}, מה התוספת הכי חשובה על שולחן שבת שאסור שתהיה חסרה?",
+            followup: "חלה טרייה, טחינה ביתית, חצילים או סלט חריף?"
+          },
+          {
+            icon: "coffee",
+            q: "איזו סדרה, סרט או ספר [אתה יכול|את יכולה] לחזור אליהם שוב ושוב בלי שימאס?",
+            followup: "מה כל כך מושך אותך דווקא בהם?"
+          },
+          {
+            icon: "travel",
+            q: "{me}, מה ההרגל הכי מוזר או ייחודי שיש לך כש[אתה אורז|את אורזת] מזוודה לטיול?",
+            followup: "[אורז|אורזת] שבוע מראש או עשר דקות לפני היציאה?"
+          },
+          {
+            icon: "music",
+            q: "איזה צליל או ריח ישר מחזיר אותך לזיכרון טוב מהילדות, {me}?",
+            followup: "ריח של גשם ראשון, עוגה בתנור או שירת זמירות?"
+          },
+          {
+            icon: "food",
+            q: "{me}, אם היית [חייב|חייבת] לאכול רק מאכל אחד במשך שבוע שלם — מה היית [בוחר|בוחרת]?",
+            followup: "אחרי כמה ימים לדעתך היה נמאס לך?"
+          },
+          {
+            icon: "home",
+            q: "איזה חפץ בחדר או בבית שלך מספר עליך הכי הרבה למי שנכנס לראשונה, {me}?",
+            followup: "ספרייה, כלי נגינה, תמונה או אוסף מעניין?"
+          },
+          {
+            icon: "coffee",
+            q: "{me}, מה השעה ביום שבה המוח שלך עובד הכי חד ויצירתי?",
+            followup: "ציפור בוקר מוקדמת או ינשוף לילה?"
+          },
+          {
+            icon: "travel",
+            q: "מה הדבר הכי ספונטני שעשית בחיים בלי לתכנן מראש, {me}?",
+            followup: "היית [חוזר|חוזרת] על זה שוב היום?"
+          },
+          {
+            icon: "music",
+            q: "{me}, איזו מילה או ביטוי בעברית [אתה משתמש|את משתמשת] בהם יותר מדי?",
+            followup: "שמת לב לזה לבד או שהעירו לך?"
+          },
+          {
+            icon: "food",
+            q: "איזה פרי או ירק [אתה|את] לא [מסוגל|מסוגלת] להבין למה אנשים כל כך אוהבים?",
+            followup: "ומה המאכל שכולם נרתעים ממנו ו[אתה דווקא אוהב|את דווקא אוהבת]?"
+          },
+          {
+            icon: "books",
+            q: "{me}, אם היית [יכול|יכולה] ללמוד שפה חדשה תוך לילה אחד — איזו שפה היית [בוחר|בוחרת]?",
+            followup: "למה דווקא את השפה הזו?"
+          },
+          {
+            icon: "shabbat",
+            q: "מה הדבר הכי כיפי במוצאי שבת מבחינתך, {me}?",
+            followup: "ההבדלה, הקפה הראשון, היציאה החוצה או השקט?"
+          },
+          {
+            icon: "coffee",
+            q: "{me}, איזה משחק קופסה או משחק חברה תמיד מוציא ממך את הצד התחרותי?",
+            followup: "קטאן, שם קוד, טאקי או שחמט?"
+          },
+          {
+            icon: "travel",
+            q: "אם היית [מדריך|מדריכה] טיולים ליום אחד בארץ — לאיזו פינה סודית היית [לוקח|לוקחת] קבוצה?",
+            followup: "מתי היית שם בפעם האחרונה?"
+          },
+          {
+            icon: "home",
+            q: "{me}, מה הדבר הראשון ש[אתה עושה|את עושה] כש[אתה נכנס|את נכנסת] הביתה אחרי יום ארוך?",
+            followup: "כוס מים, מוזיקה, החלפת בגדים או שיחת טלפון?"
+          }
+        ],
+        deep: [
+          {
+            icon: "shabbat",
+            q: "{me}, איזה רגע בשבת הוא הרגע הכי אהוב ומשמעותי עליך בשבוע?",
+            followup: "הדלקת נרות, סעודת ליל שבת, מנוחת צהריים או הבדלה?"
+          },
+          {
+            icon: "home",
+            q: "איזה ערך או הרגל מהבית שגדלת בו [אתה הכי רוצה|את הכי רוצה] לקחת איתך לבית משלך?",
+            followup: "איך זה בא לידי ביטוי ביומיום שלך כבר היום?"
+          },
+          {
+            icon: "books",
+            q: "איזו עצה טובה שקיבלת פעם מההורים, ממורה או מ{p:[חבר|חברה]} מלווה אותך עד היום?",
+            followup: "מתי לאחרונה נזכרת בה?"
+          },
+          {
+            icon: "compliment",
+            q: "{me}, מה הדבר שגורם לך להרגיש סיפוק אמיתי ושמחה בלב בסוף יום ארוך?",
+            followup: "האם קל לך לשתף אחרים ברגעים האלה?"
+          },
+          {
+            icon: "coffee",
+            q: "מה הופך שיחה בעיניך לשיחה טובה באמת שמשאירה טעם של עוד?",
+            followup: "על איזה נושא [אתה יכול|את יכולה] לדבר שעות בלי לשים לב לזמן?"
+          },
+          {
+            icon: "books",
+            q: "{me}, איזו חוויה או אתגר שעברת בחיים לימדו אותך הכי הרבה על עצמך?",
+            followup: "איזה כוח גילית בעצמך בזכות התקופה הזו?"
+          },
+          {
+            icon: "home",
+            q: "מה המשמעות של «הכנסת אורחים» בעיניך, {me}?",
+            followup: "איך היית [רוצה|רוצה] שאורחים ירגישו אצלך בבית?"
+          },
+          {
+            icon: "compliment",
+            q: "{me}, על איזו תכונה שלך [אתה הכי מודה|את הכי מודה] לקב״ה?",
+            followup: "איך התכונה הזו עוזרת לך בקשרים עם אנשים?"
+          },
+          {
+            icon: "shabbat",
+            q: "איזה פסוק, תפילה או רעיון מהמקורות נוגע בך באופן אישי במיוחד, {me}?",
+            followup: "למה דווקא המילים האלה מדברות אליך?"
+          },
+          {
+            icon: "travel",
+            q: "{me}, אם היית [יכול|יכולה] לפגוש את עצמך בגיל 16 לשיחה של חמש דקות — מה היית [אומר|אומרת] לו?",
+            followup: "ממה היית [מרגיע|מרגיעה] אותו?"
+          },
+          {
+            icon: "coffee",
+            q: "מה הדבר שהכי חשוב לך שיהיה בחברות אמת, {me}?",
+            followup: "נאמנות, הומור, הקשבה או כנות?"
+          },
+          {
+            icon: "home",
+            q: "{me}, איזה תפקיד המשפחה המורחבת משחקת בחיים שלך?",
+            followup: "איזה זיכרון משפחתי תמיד מחמם לך את הלב?"
+          },
+          {
+            icon: "books",
+            q: "איזה חלום ישן ויתרת עליו — ואיזה חלום חדש תפס את מקומו, {me}?",
+            followup: "[אתה שמח|את שמחה] על השינוי הזה?"
+          },
+          {
+            icon: "compliment",
+            q: "{me}, מתי לאחרונה הרגשת גאווה שקטה בעצמך על בחירה שעשית?",
+            followup: "מי עוד ידע על הבחירה הזו?"
+          },
+          {
+            icon: "shabbat",
+            q: "איך [אתה שומר|את שומרת] על איזון בין עשייה, עבודה ולימודים לבין מנוחה לנפש, {me}?",
+            followup: "מה עוזר לך לעצור רגע ולנשום?"
+          },
+          {
+            icon: "coffee",
+            q: "{me}, מה הדבר שאנשים הכי מעריכים בך כשהם זקוקים לעצה או אוזן קשבת?",
+            followup: "[אתה יותר מקשיב|את יותר מקשיבה] או יותר [מציע|מציעה] פתרונות?"
+          },
+          {
+            icon: "home",
+            q: "איזו אווירה [אתה הכי אוהב|את הכי אוהבת] ליצור סביבך בחגים ובמועדים, {me}?",
+            followup: "איזה חג נותן לך הכי הרבה השראה?"
+          },
+          {
+            icon: "books",
+            q: "{me}, מה גורם לך להרגיש מוערך ואהוב באמת?",
+            followup: "מילים טובות, זמן איכות, עזרה או תשומת לב לפרטים?"
+          },
+          {
+            icon: "travel",
+            q: "איזה שינוי לטובה עברת בשנתיים האחרונות ש[אתה גאה|את גאה] בו, {me}?",
+            followup: "מה הניע את השינוי הזה?"
+          },
+          {
+            icon: "compliment",
+            q: "{me}, מה הדבר שהכי היית [רוצה|רוצה] שיזכרו עליך האנשים הקרובים אליך?",
+            followup: "איך [אתה משתדל|את משתדלת] לחיות את זה כבר היום?"
+          },
+          {
+            icon: "shabbat",
+            q: "מה נותן לך תקווה ואופטימיות גם בימים פחות פשוטים, {me}?",
+            followup: "אמונה, מוזיקה, שיחה טובה או יציאה לטבע?"
+          },
+          {
+            icon: "home",
+            q: "{me}, איזה מקום בעולם נותן לך תחושת שייכות ושקט פנימי?",
+            followup: "מה מיוחד דווקא במקום הזה?"
+          },
+          {
+            icon: "coffee",
+            q: "איזו מחווה קטנה של אדם אחר נשארה חקוקה אצלך בלב לאורך שנים, {me}?",
+            followup: "יצא לך לספר לאותו אדם כמה זה השפיע עליך?"
+          },
+          {
+            icon: "books",
+            q: "{me}, איך [אתה מגדיר|את מגדירה] הצלחה אמיתית בחיים?",
+            followup: "האם ההגדרה הזו השתנתה אצלך עם השנים?"
+          },
+          {
+            icon: "compliment",
+            q: "מה הדבר שהכי חשוב לך ש{partner} {p:[ידע|תדע]} עליך כבר בתחילת הדרך?",
+            followup: "פרט קטן שעוזר להבין אותך טוב יותר."
+          }
+        ],
+        tasks: [
+          {
+            icon: "compliment",
+            q: "{me}, [תן|תני] מחמאה כנה ומדויקת ל{partner} על משהו ששמת לב אליו היום.",
+            followup: "פרט קטן באופי, בהומור, בשיחה או באווירה ש{partner} {p:[מביא|מביאה]}."
+          },
+          {
+            icon: "coffee",
+            q: "{me}, [ספר|ספרי] ל{partner} מה היה הרושם הראשוני שלך, ומה גילית מאז.",
+            followup: "מה הכי הפתיע אותך לטובה?"
+          },
+          {
+            icon: "compliment",
+            q: "{me}, [תאר|תארי] את {partner} בשלוש מילים חיוביות ו[הסבר|הסבירי] למה בחרת דווקא בהן.",
+            followup: "{partner}, האם [אתה מסכים|את מסכימה] עם הבחירה?"
+          },
+          {
+            icon: "books",
+            q: "{me}, [המלץ|המליצי] ל{partner} על ספר, פודקאסט, שיר או מקום ש[אתה ממש אוהב|את ממש אוהבת].",
+            followup: "למה לדעתך גם {partner} {p:[יתחבר|תתחבר]} לזה?"
+          },
+          {
+            icon: "home",
+            q: "{me}, [שתף|שתפי] את {partner} בדבר קטן אחד שעשה לך טוב השבוע.",
+            followup: "ולמה דווקא הרגע הזה נשאר איתך?"
+          },
+          {
+            icon: "travel",
+            q: "{me}, [ספר|ספרי] ל{partner} על חלום קטן שבא לך להגשים בשנה הקרובה.",
+            followup: "איך {partner} {p:[יכול|יכולה]} לעודד אותך בדרך לשם?"
+          },
+          {
+            icon: "compliment",
+            q: "{me}, [ציין|צייני] דבר אחד ש{partner} {p:[עושה|עושה]} שגורם לשיחה ביניכם לזרום בקלות.",
+            followup: "מתי הרגשת את זה במיוחד הערב?"
+          },
+          {
+            icon: "coffee",
+            q: "{me}, [ספר|ספרי] ל{partner} על זיכרון מצחיק או מתוק מבית הספר או מהנעורים.",
+            followup: "האם נשארו לך חברים מאותה תקופה?"
+          },
+          {
+            icon: "shabbat",
+            q: "{me}, [תאר|תארי] ל{partner} את שולחן השבת המשפחתי שלך בשלושה פרטים מיוחדים.",
+            followup: "מה המנהג הכי חמוד אצלכם?"
+          },
+          {
+            icon: "music",
+            q: "{me}, [ספר|ספרי] ל{partner} על שיר או ניגון שתמיד מצליח לשפר לך את מצב הרוח.",
+            followup: "מה הסיפור שלך עם השיר הזה?"
+          },
+          {
+            icon: "travel",
+            q: "{me}, [הצע|הציעי] ל{partner} רעיון מקורי לדייט הבא — בלי מסעדה רגילה.",
+            followup: "{partner}, איך הרעיון נשמע לך?"
+          },
+          {
+            icon: "compliment",
+            q: "{me}, [אמור|אמרי] ל{partner} איזו אנרגיה טובה {p:[הוא מביא|היא מביאה]} לשולחן.",
+            followup: "מילה טובה שכיף לשמוע."
+          },
+          {
+            icon: "books",
+            q: "{me}, [שתף|שתפי] את {partner} בדמות מעוררת השראה עבורך ו[הסבר|הסבירי] למה.",
+            followup: "איזו תכונה שלה היית [רוצה|רוצה] לאמץ?"
+          },
+          {
+            icon: "food",
+            q: "{me}, [ספר|ספרי] ל{partner} מה המאכל ש[אתה יודע|את יודעת] להכין הכי טוב.",
+            followup: "מתי [תכין|תכיני] את זה לטעימה?"
+          },
+          {
+            icon: "home",
+            q: "{me}, [ספר|ספרי] ל{partner} על ערך אחד שחשוב לך במיוחד בחיים.",
+            followup: "איך רואים את הערך הזה בבחירות שלך?"
+          },
+          {
+            icon: "compliment",
+            q: "{me}, [נחש|נחשי] מה הכישרון החבוי של {partner} — ו[תן|תני] {p:[לו|לה]} מחמאה על זה.",
+            followup: "{partner}, עד כמה הניחוש היה קרוב?"
+          },
+          {
+            icon: "coffee",
+            q: "{me}, [שתף|שתפי] את {partner} במשהו שתמיד מצליח להצחיק אותך.",
+            followup: "הומור מילולי, סיטואציות או חיקויים?"
+          },
+          {
+            icon: "travel",
+            q: "{me}, [תאר|תארי] ל{partner} את הנוף הכי יפה שראית בארץ.",
+            followup: "היית [חוזר|חוזרת] לשם יחד?"
+          },
+          {
+            icon: "books",
+            q: "{me}, [ספר|ספרי] ל{partner} על החלטה טובה שלקחת בשנה האחרונה.",
+            followup: "מה למדת ממנה?"
+          },
+          {
+            icon: "compliment",
+            q: "{me}, [אחל|אחלי] ל{partner} איחול מיוחד ומדויק לשבוע הקרוב.",
+            followup: "ברכה קטנה מהלב."
+          },
+          {
+            icon: "shabbat",
+            q: "{me}, [ספר|ספרי] ל{partner} מה הדבר הכי כיפי בעיניך ביום שישי בצהריים.",
+            followup: "הריחות, הלחץ החיובי או השקט שלפני?"
+          }
+        ],
+        guess: [
+          {
+            promptForGuesser: "{me}, מה לדעתך {partner} הכי {p:[אוהב|אוהבת]} לעשות בשבת אחרי הצהריים?",
+            promptForTarget: "{me}, מה באמת הכי כיף לך לעשות בשבת אחרי הצהריים?",
+            options: [
+              "מנוחת צהריים ארוכה ואיכותית בלי שעון",
+              "לקרוא ספר טוב או עיתון שבת בנחת",
+              "טיול רגלי רגוע בשכונה או בפארק",
+              "מפגש חברים, פיצוחים ושיחות אל תוך השקיעה"
+            ],
+            followup: "איך נראית שבת אידיאלית מבחינתך, {me}?"
+          },
+          {
+            promptForGuesser: "{me}, איזה חג בלוח השנה העברי הכי אהוב על {partner}?",
+            promptForTarget: "{me}, איזה חג בלוח השנה העברי באמת הכי אהוב עליך?",
+            options: [
+              "סוכות — אווירת סוכה, אושפיזין וחול המועד",
+              "חנוכה — נרות, סופגניות ומשפחתיות חמה",
+              "שבועות — עוגות גבינה, תורה ואווירת קיץ",
+              "פורים — שמחה, תחפושות ומשלוחי מנות"
+            ],
+            followup: "מה הזיכרון הכי מתוק שלך מהחג הזה?"
+          },
+          {
+            promptForGuesser: "{me}, כשמגיעים למקום חדש, איך {partner} {p:[בוחר|בוחרת]} מה להזמין?",
+            promptForTarget: "{me}, איך [אתה באמת בוחר|את באמת בוחרת] מה להזמין במסעדה או בית קפה?",
+            options: [
+              "הולכים על המוכר והטוב שתמיד עובד",
+              "שואלים מה המנה הכי מומלצת במקום",
+              "מזמינים כמה מנות לחלוקה באמצע השולחן",
+              "בוחרים לפי הקינוח שבא אחר כך"
+            ],
+            followup: "מה המשקה או המאפה שתמיד מנצח אצלך?"
+          },
+          {
+            promptForGuesser: "{me}, איזה סוג חופשה הכי מדבר אל {partner}?",
+            promptForTarget: "{me}, איזה סוג חופשה באמת הכי מדבר אליך?",
+            options: [
+              "צימר שקט בגליל מול הנוף",
+              "טיול מעיינות ומסלולים ברמת הגולן",
+              "טיול עירוני כשר בחו״ל עם היסטוריה ואוכל טוב",
+              "נופש רגוע מול הים בלי לרוץ לשום מקום"
+            ],
+            followup: "מה היעד הבא שהיית [שמח|שמחה] לבקר בו?"
+          },
+          {
+            promptForGuesser: "{me}, מה לדעתך {partner} {p:[היה בוחר|הייתה בוחרת]} לאכול בסעודת שבת חגיגית?",
+            promptForTarget: "{me}, מה באמת המנה המנצחת שלך בסעודת שבת?",
+            options: [
+              "דג מרוקאי חריף עם חלה טרייה",
+              "חמין עשיר ומהביל בשבת בבוקר",
+              "עוף בתנור עם תפוחי אדמה זהובים",
+              "מגוון סלטים ביתיים ומאפים חמים"
+            ],
+            followup: "יש מתכון משפחתי סודי אצלכם?"
+          },
+          {
+            promptForGuesser: "{me}, איך {partner} הכי {p:[אוהב|אוהבת]} לפתוח את הבוקר?",
+            promptForTarget: "{me}, איך [אתה באמת הכי אוהב|את באמת הכי אוהבת] לפתוח את הבוקר?",
+            options: [
+              "קפה חם בשקט מוחלט לפני שכולם קמים",
+              "מוזיקה קצבית שמכניסה אנרגיה ליום",
+              "הליכה קצרה או אימון בוקר מרענן",
+              "למשוך עוד עשר דקות מתחת לשמיכה"
+            ],
+            followup: "כמה שעונים מעוררים יש לך בבוקר?"
+          },
+          {
+            promptForGuesser: "{me}, מה לדעתך הכי מרגש את {partner} באירוע משפחתי?",
+            promptForTarget: "{me}, מה באמת הכי מרגש אותך באירוע משפחתי?",
+            options: [
+              "החופה והברכות המרגשות",
+              "המפגש עם קרובים שלא ראיתי מזמן",
+              "הריקודים והשמחה ברחבה",
+              "השיחות הקטנות סביב השולחן"
+            ],
+            followup: "מה החלק הכי כיפי בחתונות בעיניך?"
+          },
+          {
+            promptForGuesser: "{me}, איזה ספר או תוכן {partner} הכי {p:[יעדיף|תעדיף]} לשבת גשומה?",
+            promptForTarget: "{me}, איזה ספר או תוכן באמת הכי מתאים לך לשבת גשומה?",
+            options: [
+              "ספר מתח סוחף שאי אפשר להניח",
+              "ביוגרפיה או סיפור היסטורי מרתק",
+              "ספר מחשבה, פרשת שבוע והשראה",
+              "מוסף שבת איכותי עם כוס תה חם"
+            ],
+            followup: "מה הספר האחרון שממש נהנית ממנו?"
+          },
+          {
+            promptForGuesser: "{me}, כש{partner} {p:[נוסע|נוסעת]} ברכב לנסיעה ארוכה, מה מתנגן ברקע?",
+            promptForTarget: "{me}, מה באמת מתנגן אצלך בנסיעה ארוכה?",
+            options: [
+              "פלייליסט ישראלי נוסטלגי ושמח",
+              "פודקאסט מרתק או שיעור מעניין",
+              "מוזיקה יהודית וניגונים מרגשים",
+              "שיחה טובה עם מי שיושב לידי"
+            ],
+            followup: "מי שולט אצלך בפלייליסט של הרכב?"
+          },
+          {
+            promptForGuesser: "{me}, איזה מקום בירושלים הכי מדבר אל הלב של {partner}?",
+            promptForTarget: "{me}, איזה מקום בירושלים באמת הכי מדבר אל הלב שלך?",
+            options: [
+              "הכותל המערבי והסמטאות של הרובע היהודי",
+              "שוק מחנה יהודה והאווירה הצבעונית",
+              "משכנות שאננים וימין משה בשקיעה",
+              "רחוב יפו ובתי הקפה השכונתיים"
+            ],
+            followup: "מה הזיכרון הירושלמי הכי אהוב עליך?"
+          },
+          {
+            promptForGuesser: "{me}, מה לדעתך {partner} {p:[יעשה|תעשה]} אם {p:[ימצא|תמצא]} שעה פנויה לגמרי באמצע היום?",
+            promptForTarget: "{me}, מה באמת תעשה/תעשי בשעה פנויה לגמרי באמצע היום?",
+            options: [
+              "להתקשר לחבר/ה טוב/ה או לבן משפחה",
+              "לנוח קצת ולנקות את הראש",
+              "לשבת עם קפה ומאפה טוב בשקט",
+              "להספיק משהו קטן שחיכה ברשימה"
+            ],
+            followup: "כמה קל לך לפרגן לעצמך הפסקות כאלה?"
+          },
+          {
+            promptForGuesser: "{me}, איזה סגנון הומור הכי מצחיק את {partner}?",
+            promptForTarget: "{me}, איזה סגנון הומור באמת הכי מצחיק אותך?",
+            options: [
+              "הומור שנון ומשחקי מילים חכמים",
+              "סיפורים אמיתיים מהחיים שקורים לכולנו",
+              "חיקויים וסיטואציות משפחתיות",
+              "הומור עצמי קליל"
+            ],
+            followup: "מי האדם שהכי מצחיק אותך בחיים?"
+          },
+          {
+            promptForGuesser: "{me}, מה לדעתך {partner} הכי {p:[מעריך|מעריכה]} בדייט מוצלח?",
+            promptForTarget: "{me}, מה באמת הופך דייט למוצלח בעיניך?",
+            options: [
+              "שיחה קולחת וטבעית בלי מבוכה",
+              "תחושת פתיחות והקשבה הדדית",
+              "הומור משותף וצחוק אמיתי",
+              "אווירה רגועה ומקום נעים"
+            ],
+            followup: "איך מרגיש לך הערב עד עכשיו?"
+          },
+          {
+            promptForGuesser: "{me}, איזו עונה בשנה הכי אהובה על {partner}?",
+            promptForTarget: "{me}, איזו עונה בשנה באמת הכי אהובה עליך?",
+            options: [
+              "אביב — פריחה, ניסן ומזג אוויר מושלם",
+              "סתיו — רוח נעימה ואווירת חגים",
+              "חורף — גשם, שמיכה חמה ומרק מהביל",
+              "קיץ — ימים ארוכים, ים וטיולים"
+            ],
+            followup: "מה הדבר הכי כיפי בעונה הזו?"
+          }
+        ],
+        blitz: [
+          "חלבי או בשרי?",
+          "ים או בריכה?",
+          "סעודת ליל שבת או סעודת בוקר?",
+          "קיץ או חורף?",
+          "קפה או תה?",
+          "טיול בצפון או בדרום?",
+          "ספר טוב או פודקאסט?",
+          "בוקר מוקדם או לילה מאוחר?",
+          "מתוק או מלוח?",
+          "שקט בבית או אירוח גדול?",
+          "שוק מחנה יהודה או נמל תל אביב?",
+          "חלה עם שומשום או בלי?",
+          "גלידה חלבית או סורבה?",
+          "צימר בגליל או מלון בירושלים?",
+          "מוזיקה ישראלית או חסידית?",
+          "לישון עם מזגן או מאוורר?",
+          "תכנון מראש או זרימה ספונטנית?",
+          "עוגת שמרים או עוגת גבינה?",
+          "שיחת טלפון או הודעה קולית?",
+          "נוף להרים או נוף לים?",
+          "מרק כתום או מרק עוף?",
+          "יום שישי בבוקר או מוצאי שבת?",
+          "כלב או חתול?",
+          "כתיבה במחברת או בטלפון?",
+          "חופשה פעילה או בטן-גב?"
+        ],
+        twist: [
+          {
+            type: "role_reversal",
+            icon: "music",
+            badge: "קלף הפתעה • היפוך תפקידים",
+            q: "{me}, איך {partner} {p:[היה מתאר|הייתה מתארת]} את {p:[עצמו|עצמה]} בחצי דקה?",
+            rule: "[ענה|עני] בגוף ראשון («אני...») ובחיוך כאילו [אתה|את] {partner}."
+          },
+          {
+            type: "us_question",
+            icon: "us",
+            badge: "קלף הפתעה • שאלת אנחנו",
+            q: "{me} ו-{partner}, מה הדבר הכי נחמד או מפתיע שגיליתם אחד על השנייה הערב?",
+            rule: "שאלת מרכז שולחן — דברו על זה יחד בחופשיות."
+          },
+          {
+            type: "two_minutes",
+            icon: "home",
+            badge: "קלף הפתעה • שתי דקות על השולחן",
+            q: "{me}, איזה חלום קטן או יעד אישי היית [רוצה|רוצה] להגשים בשנה הקרובה?",
+            rule: "[הפעל|הפעילי] את הטיימר השקט והקשיבו באמת במשך שתי דקות."
+          },
+          {
+            type: "us_question",
+            icon: "travel",
+            badge: "קלף הפתעה • שאלת אנחנו",
+            q: "{me} ו-{partner}, אם הייתם מתכננים עכשיו יום טיול משותף בארץ — לאן הייתם נוסעים ומה הייתם אוכלים בדרך?",
+            rule: "הרכיבו יחד את מסלול החלומות שלכם."
+          },
+          {
+            type: "role_reversal",
+            icon: "coffee",
+            badge: "קלף הפתעה • היפוך תפקידים",
+            q: "{me}, מה לדעתך {partner} הכי {p:[אוהב|אוהבת]} בשבת ובחגים?",
+            rule: "[דבר|דברי] בקול של {partner} ובגוף ראשון למשך חצי דקה."
+          },
+          {
+            type: "two_minutes",
+            icon: "compliment",
+            badge: "קלף הפתעה • שתי דקות על השולחן",
+            q: "{me}, מה הדבר שהכי נותן לך השראה וכוח בחיים בימים אלה?",
+            rule: "[הפעל|הפעילי] את הטיימר ושתף/שתפי מהלב במשך שתי דקות."
+          },
+          {
+            type: "us_question",
+            icon: "shabbat",
+            badge: "קלף הפתעה • שאלת אנחנו",
+            q: "{me} ו-{partner}, איזה מאכל או קינוח הייתם בוחרים להכין יחד במטבח?",
+            rule: "חלקו ביניכם תפקידים כבר עכשיו."
+          },
+          {
+            type: "role_reversal",
+            icon: "books",
+            badge: "קלף הפתעה • היפוך תפקידים",
+            q: "{me}, אם {partner} {p:[היה מספר|הייתה מספרת]} לחבר/ה קרוב/ה על הערב שלנו — מה {p:[הוא היה אומר|היא הייתה אומרת]}?",
+            rule: "[ענה|עני] כאילו [אתה|את] {partner} בחיוך ובכנות."
+          },
+          {
+            type: "two_minutes",
+            icon: "home",
+            badge: "קלף הפתעה • שתי דקות על השולחן",
+            q: "{me}, איזו דמות מהמשפחה או מהקהילה עיצבה את מי ש[אתה|את] היום?",
+            rule: "שתי דקות של סיפור והקשבה מלאה."
+          },
+          {
+            type: "us_question",
+            icon: "music",
+            badge: "קלף הפתעה • שאלת אנחנו",
+            q: "{me} ו-{partner}, איזה שיר ישראלי או יהודי מתאים להיות שיר הנושא של הערב הזה?",
+            rule: "בחרו יחד שיר אחד שמעלה חיוך."
+          },
+          {
+            type: "role_reversal",
+            icon: "travel",
+            badge: "קלף הפתעה • היפוך תפקידים",
+            q: "{me}, מה הדבר שהכי מצחיק את {partner} ביום-יום?",
+            rule: "[הסבר|הסבירי] את זה בגוף ראשון כאילו [אתה|את] {partner}."
+          },
+          {
+            type: "us_question",
+            icon: "compliment",
+            badge: "קלף הפתעה • שאלת אנחנו",
+            q: "{me} ו-{partner}, מה הדבר המשותף הכי מפתיע שגיליתם שיש לשניכם?",
+            rule: "שתפו יחד במרכז השולחן."
+          },
+          {
+            type: "two_minutes",
+            icon: "coffee",
+            badge: "קלף הפתעה • שתי דקות על השולחן",
+            q: "{me}, מה גורם לך להרגיש בבית בכל מקום שאליו [אתה מגיע|את מגיעה]?",
+            rule: "שתי דקות של מחשבה ושיחה פתוחה."
+          }
+        ]
+      },
+
+      // ================== 2. היכרות מתקדמת ==================
+      new_relationship: {
+        light: [
+          {
+            icon: "coffee",
+            q: "{me}, מה ההרגל הכי חמוד או משעשע ששמת לב אליו אצל {partner} לאחרונה?",
+            followup: "מתי בפעם הראשונה קלטת את זה?"
+          },
+          {
+            icon: "shabbat",
+            q: "{me}, אם הייתם מארחים יחד שבת — מי היה אחראי על הבישולים ומי על השולחן?",
+            followup: "מה הייתה המנה הראשונה שהייתם מגישים לאורחים?"
+          },
+          {
+            icon: "travel",
+            q: "{me}, אם הייתם יוצאים עכשיו ליום כיף ספונטני בארץ — לאן היית [לוקח|לוקחת] את {partner}?",
+            followup: "מה חייב להיות באוטו לנסיעה הזו?"
+          },
+          {
+            icon: "food",
+            q: "איזה קינוח פרווה באמת מצליח להפתיע אותך לטובה בכל פעם, {me}?",
+            followup: "ואיך [אתה שותה|את שותה] את הקפה שאחרי הסעודה?"
+          },
+          {
+            icon: "music",
+            q: "איזה פיוט, ניגון או שיר ישראלי תמיד עושה לך טוב על הנשמה, {me}?",
+            followup: "יש לו חיבור לתקופה מסוימת בחיים שלך?"
+          },
+          {
+            icon: "books",
+            q: "אם [אתה|את] ו-{partner} הייתם משתתפים בשעשועון טריוויה — באיזה נושא הייתם מנצחים?",
+            followup: "מי מביניכם יותר תחרותי בדרך כלל?"
+          },
+          {
+            icon: "coffee",
+            q: "{me}, אם הייתם פותחים יחד בית קפה שכונתי — איך הייתם קוראים לו ומה היה בתפריט?",
+            followup: "מי היה אחראי על המוזיקה ומי על האירוח?"
+          },
+          {
+            icon: "shabbat",
+            q: "מה הדבר הכי מצחיק שיכול לקרות בהכנות לשבת כשמנסים להספיק הכול בזמן, {me}?",
+            followup: "איך [אתה מתפקד|את מתפקדת] בלחץ של יום שישי?"
+          },
+          {
+            icon: "travel",
+            q: "{me}, אם היית [מתכנן|מתכננת] ל{partner} יום הפתעה מבוקר עד ערב — מה היה בתוכנית?",
+            followup: "איזו תחנה הייתה הכי מרגשת?"
+          },
+          {
+            icon: "food",
+            q: "מה המנה שאם תזמינו יחד במסעדה — תמיד תסכימו עליה בלי להתלבט, {me}?",
+            followup: "ומה המנה שרק אחד מכם אוהב?"
+          },
+          {
+            icon: "home",
+            q: "{me}, איזו פינה בבית העתידי שלכם [אתה כבר מדמיין|את כבר מדמיינת] לפרטי פרטים?",
+            followup: "פינת קפה, ספרייה עשירה, מרפסת לסוכה או מטבח רחב?"
+          },
+          {
+            icon: "music",
+            q: "איזה ריקוד או שיר בחתונה של חברים יגרום לך ול-{partner} להשתולל ברחבה, {me}?",
+            followup: "מי מביניכם מתעייף ראשון?"
+          },
+          {
+            icon: "books",
+            q: "{me}, איזה כינוי חיבה או בדיחה פנימית כבר נוצרו ביניכם?",
+            followup: "איך זה נולד?"
+          },
+          {
+            icon: "coffee",
+            q: "מה הדבר הכי מפתיע שגילית על הטעם של {partner} באוכל או במוזיקה, {me}?",
+            followup: "הצלחת לאמץ משהו מזה בעצמך?"
+          },
+          {
+            icon: "travel",
+            q: "{me}, אם הייתם יוצאים לטיול שטח — מי מכם מנווט ומי אחראי על הצידנית?",
+            followup: "כמה פעמים הייתם מתבלבלים בדרך?"
+          },
+          {
+            icon: "shabbat",
+            q: "איזה זמר או ניגון של שבת היית [רוצה|רוצה] להכניס לשולחן השבת שלכם, {me}?",
+            followup: "מהמנגינות מהבית שלך או מנגינות חדשות?"
+          },
+          {
+            icon: "food",
+            q: "{me}, איזה פינוק מתוק של מוצאי שבת תמיד משדרג לך את השבוע?",
+            followup: "קרפ, גלידה, וופל בלגי או עוגה ביתית?"
+          },
+          {
+            icon: "home",
+            q: "אם הייתם צריכים לבחור חיית מחמד או צמח מיוחד לבית — מה הייתם בוחרים, {me}?",
+            followup: "מי היה זוכר להשקות או לטפל?"
+          },
+          {
+            icon: "music",
+            q: "{me}, איזו סצנה מדייט קודם שלכם תמיד גורמת לך לחייך כש[אתה נזכר|את נזכרת] בה?",
+            followup: "מה הפך אותה לבלתי נשכחת?"
+          },
+          {
+            icon: "books",
+            q: "מה הדבר הכי מצחיק שקרה לכם יחד כשהתוכניות השתנו ברגע האחרון, {me}?",
+            followup: "איך הצלחתם להפוך את זה לחוויה טובה?"
+          },
+          {
+            icon: "coffee",
+            q: "{me}, אם הייתם משתתפים בתוכנית בישול זוגית — איזו מנה הייתם מכינים לשופטים?",
+            followup: "מה היה סוד ההצלחה שלכם?"
+          },
+          {
+            icon: "travel",
+            q: "איזה יעד בארץ שעוד לא הייתם בו יחד [אתה הכי רוצה|את הכי רוצה] לבקר בו עם {partner}?",
+            followup: "מתי קובעים לנסוע לשם?"
+          },
+          {
+            icon: "shabbat",
+            q: "{me}, איזה סיפור או דבר תורה קצר [אתה אוהב|את אוהבת] לשתף סביב שולחן שבת?",
+            followup: "סיפור חסידי, רעיון לפרשה או שאלה למחשבה?"
+          },
+          {
+            icon: "food",
+            q: "מה המשקה החם או הקר ש{partner} {p:[יכין|תכין]} לך ותמיד יקלע בול לטעם שלך, {me}?",
+            followup: "כמה סוכר ואיך בדיוק?"
+          },
+          {
+            icon: "home",
+            q: "{me}, איזה משחק או פעילות ביתית לערב גשום היית [מציע|מציעה] ל{partner}?",
+            followup: "בישול משותף, משחק קופסה או שיחה אל תוך הלילה?"
+          }
+        ],
+        deep: [
+          {
+            icon: "home",
+            q: "{me}, איך [אתה מדמיין|את מדמיינת] את האווירה בבית שנבנה בעזרת ה׳?",
+            followup: "איזה דבר קטן יעשה לך תחושה של «בית» מיד כשנכנסים בדלת?"
+          },
+          {
+            icon: "coffee",
+            q: "{me}, איך [אתה אוהב|את אוהבת] ש{partner} {p:[מעודד|מעודדת]} אותך כשעובר עליך יום עמוס?",
+            followup: "הקשבה שקטה, מילה טובה, הומור קליל או עזרה מעשית?"
+          },
+          {
+            icon: "shabbat",
+            q: "איזו מסורת או הנהגה רוחנית משמעותית לך במיוחד בחיי היומיום או בשבת, {me}?",
+            followup: "איך זה מחזק או מאזן אותך בתוך שגרת החיים?"
+          },
+          {
+            icon: "compliment",
+            q: "{me}, מה הדבר שהכי סיקרן אותך ב{partner} בהתחלה ועדיין משמח אותך לגלות?",
+            followup: "יש משהו שעוד לא הספקתם לדבר עליו?"
+          },
+          {
+            icon: "books",
+            q: "איזו תכונה בקשר זוגי גורמת לך להרגיש ביטחון ושמחה אמיתית, {me}?",
+            followup: "איך אפשר לטפח את זה ביניכם?"
+          },
+          {
+            icon: "home",
+            q: "{me}, איך [אתה רואה|את רואה] את השילוב בין קריירה, לימודים וזמן איכות זוגי?",
+            followup: "מה יעזור לשמור על הלב מחובר גם בתקופות עמוסות?"
+          },
+          {
+            icon: "shabbat",
+            q: "איזה חלק בשבת ובחגים [אתה הכי רוצה|את הכי רוצה] לעצב יחד כמסורת זוגית חדשה?",
+            followup: "מנהג קטן שיהיה רק של שניכם."
+          },
+          {
+            icon: "compliment",
+            q: "{me}, באיזה אופן הקשר עם {partner} מוציא ממך צדדים טובים ש[אתה אוהב|את אוהבת] בעצמך?",
+            followup: "רוגע, שמחה, פתיחות או נתינה?"
+          },
+          {
+            icon: "coffee",
+            q: "כשיש החלטה חשובה לקבל יחד, מה עוזר לך להרגיש שותפות אמיתית, {me}?",
+            followup: "להקשיב לכל הזוויות, להתייעץ או לחשוב בנחת?"
+          },
+          {
+            icon: "books",
+            q: "{me}, איזה ערך חינוכי או מידה טובה הכי חשוב לך להנחיל בבית בעזרת ה׳?",
+            followup: "כבוד הדדי, שמחת חיים, חסד או אהבת תורה?"
+          },
+          {
+            icon: "home",
+            q: "מה המשמעות של «שלום בית» בעיניך ברגעים הקטנים של היומיום, {me}?",
+            followup: "איך מתרגמים את זה למילים ולמעשים פשוטים?"
+          },
+          {
+            icon: "travel",
+            q: "{me}, איזה מקום בעולם או בארץ היית [רוצה|רוצה] לבקר בו יחד כחוויה רוחנית או מרגשת?",
+            followup: "מה היית [מקווה|מקווה] לקחת מהמסע הזה?"
+          },
+          {
+            icon: "compliment",
+            q: "מה הדבר ש{partner} {p:[עושה|עושה]} שנותן לך תחושת הערכה וכבוד, {me}?",
+            followup: "איך נעים לך להחזיר על זה?"
+          },
+          {
+            icon: "shabbat",
+            q: "{me}, איך [אתה רואה|את רואה] את הקשר עם הקהילה והסביבה כזוג צעיר?",
+            followup: "איזו קהילה מרגישה לך טבעית ונעימה?"
+          },
+          {
+            icon: "coffee",
+            q: "מה הדרך הכי טובה בעיניך לסיים ויכוח או אי-הסכמה קטנה עם חיוך, {me}?",
+            followup: "מה עוזר לך לשחרר מתח?"
+          },
+          {
+            icon: "books",
+            q: "{me}, איזו תפילה או ברכה [אתה נושא|את נושאת] בלב על העתיד המשותף שלכם?",
+            followup: "מה הכי יקר לך בחזון הזה?"
+          },
+          {
+            icon: "home",
+            q: "איך [אתה מדמיין|את מדמיינת] את הקשר שלכם עם ההורים והמשפחות משני הצדדים, {me}?",
+            followup: "איך יוצרים הרמוניה חמה ונעימה?"
+          },
+          {
+            icon: "compliment",
+            q: "{me}, מתי הרגשת לאחרונה ש{partner} באמת {p:[הבין|הבינה]} אותך בלי שהיית [צריך|צריכה] להסביר הרבה?",
+            followup: "מה זה עשה לך בלב?"
+          },
+          {
+            icon: "shabbat",
+            q: "איזה הרגל של הכרת הטוב היית [שמח|שמחה] לאמץ ביניכם על בסיס יומי או שבועי, {me}?",
+            followup: "שיתוף לפני השינה או סביב שולחן שבת?"
+          },
+          {
+            icon: "travel",
+            q: "{me}, איזה אתגר משותף לדעתך יחזק אתכם כזוג?",
+            followup: "איך תתמכו אחד בשנייה בדרך?"
+          },
+          {
+            icon: "coffee",
+            q: "מה הדבר שהכי מרגיע אותך כש[אתה מרגיש|את מרגישה] מוצף/ת ממחשבות, {me}?",
+            followup: "איך {partner} {p:[יכול|יכולה]} להיות שם בשבילך?"
+          },
+          {
+            icon: "books",
+            q: "{me}, איזו חוויה משותפת מהתקופה האחרונה גרמה לך להרגיש שהקשר מעמיק?",
+            followup: "מה קרה שם?"
+          },
+          {
+            icon: "home",
+            q: "איזה ספר או לימוד משותף היית [שמח|שמחה] לקרוא או ללמוד יחד מדי פעם, {me}?",
+            followup: "בערב שקט בבית או בשבת אחר הצהריים?"
+          },
+          {
+            icon: "compliment",
+            q: "{me}, מה גורם לך להרגיש בטוח/ה לשתף את {partner} גם בחולשות או בחששות שלך?",
+            followup: "הקשבה, חוסר שיפוטיות או חיבוק במילים?"
+          },
+          {
+            icon: "shabbat",
+            q: "איזה זיכרון עתידי [אתה הכי מצפה|את הכי מצפה] ליצור יחד עם {partner} בשנה הקרובה, {me}?",
+            followup: "מה הופך אותו למרגש כל כך?"
+          }
+        ],
+        tasks: [
+          {
+            icon: "compliment",
+            q: "{me}, [ספר|ספרי] ל{partner} על תכונה אחת ש[אתה ממש מעריך|את ממש מעריכה] {p:[אצלו|אצלה]}.",
+            followup: "[תן|תני] דוגמה לרגע שבו ראית את התכונה הזו בפעולה."
+          },
+          {
+            icon: "compliment",
+            q: "{me}, [תן|תני] ל{partner} מחמאה על הדרך שבה {p:[הוא מתמודד|היא מתמודדת]} עם אתגרים או עומס.",
+            followup: "מה [אתה לומד|את לומדת] מ{partner}?"
+          },
+          {
+            icon: "coffee",
+            q: "{me}, [תאר|תארי] רגע אחד מהזמן האחרון עם {partner} שגרם לך לחייך לעצמך אחר כך.",
+            followup: "מה הפך את הרגע הזה למיוחד?"
+          },
+          {
+            icon: "books",
+            q: "{me}, [תן|תני] ל{partner} עצה אחת לחיים שלמדת על בשרך.",
+            followup: "איך העצה הזו עזרה לך?"
+          },
+          {
+            icon: "music",
+            q: "{me}, [הקדש|הקדישי] ל{partner} שיר שלדעתך ממש מתאים לאופי {p:[שלו|שלה]} — ו[הסבר|הסבירי] למה.",
+            followup: "אפשר גם לזמזם שורה אחת..."
+          },
+          {
+            icon: "compliment",
+            q: "{me}, [אמור|אמרי] ל{partner} תודה על מחווה קטנה {p:[שלו|שלה]} שלא הספקת להודות עליה מספיק.",
+            followup: "מה הרגשת באותו רגע?"
+          },
+          {
+            icon: "home",
+            q: "{me}, [תאר|תארי] ל{partner} תמונה אחת מתוך הבית העתידי שלכם ש[אתה מדמיין|את מדמיינת] בחיוך.",
+            followup: "{partner}, איזה פרט היית {p:[מוסיף|מוסיפה]} לתמונה הזו?"
+          },
+          {
+            icon: "travel",
+            q: "{me}, [הזמן|הזמיני] את {partner} ליציאה או חוויה קטנה שהיית [רוצה|רוצה] שתקרה בשבועיים הקרובים.",
+            followup: "בואו נסגור כיוון כבר עכשיו."
+          },
+          {
+            icon: "compliment",
+            q: "{me}, [ציין|צייני] שלוש סיבות שבגללן כיף לבלות איתך ועם {partner} יחד.",
+            followup: "איזה שילוב מנצח יש ביניכם?"
+          },
+          {
+            icon: "shabbat",
+            q: "{me}, [שתף|שתפי] את {partner} במנהג שבת אחד שחשוב לך לשמור יחד.",
+            followup: "למה דווקא המנהג הזה יקר לך?"
+          },
+          {
+            icon: "coffee",
+            q: "{me}, [ספר|ספרי] ל{partner} מה הרגע הכי נעים ביום שלך כשאתם מדברים או נפגשים.",
+            followup: "מה זה מוסיף לשגרה שלך?"
+          },
+          {
+            icon: "books",
+            q: "{me}, [החמא|החמיאי] ל{partner} על הכישרון או היכולת הכי בולטת {p:[שלו|שלה]} בעיניך.",
+            followup: "איך זה בא לידי ביטוי?"
+          },
+          {
+            icon: "music",
+            q: "{me}, [תאר|תארי] את הדינמיקה ביניכם בשלוש מילים חמות.",
+            followup: "איך היא התפתחה מאז ההתחלה?"
+          },
+          {
+            icon: "compliment",
+            q: "{me}, [אמור|אמרי] ל{partner} במה {p:[הוא|היא]} מעורר/ת בך השראה.",
+            followup: "מילה כנה שמחזקת את הלב."
+          },
+          {
+            icon: "food",
+            q: "{me}, [הבטח|הבטיחי] ל{partner} פינוק קולינרי קטן לפעם הבאה שתיפגשו.",
+            followup: "מאפה, שוקולד או משקה אהוב?"
+          },
+          {
+            icon: "home",
+            q: "{me}, [שתף|שתפי] את {partner} בחלום זוגי אחד לעתיד הקרוב.",
+            followup: "מה הצעד הראשון להגשים אותו?"
+          },
+          {
+            icon: "compliment",
+            q: "{me}, [ספר|ספרי] ל{partner} מתי הרגשת ממנו/ממנה תמיכה או רוך מיוחד.",
+            followup: "למה זה נגע בך כל כך?"
+          },
+          {
+            icon: "travel",
+            q: "{me}, [תכנן|תכנני] בקול רם טיול של שבת חתן או שבת זוגית בעתיד.",
+            followup: "איפה זה יהיה ומי יוזמן?"
+          },
+          {
+            icon: "books",
+            q: "{me}, [שתף|שתפי] את {partner} במשהו חדש שלמדת על עצמך בזכות הקשר הזה.",
+            followup: "איזה גילוי משמח!"
+          },
+          {
+            icon: "compliment",
+            q: "{me}, [ברך|ברכי] את {partner} בברכה אישית מהלב.",
+            followup: "כל המברך מתברך."
+          }
+        ],
+        guess: [
+          {
+            promptForGuesser: "{me}, מה לדעתך הכי ממלא את {partner} באנרגיה אחרי שבוע עבודה?",
+            promptForTarget: "{me}, מה באמת הכי ממלא אותך באנרגיה אחרי שבוע עבודה?",
+            options: [
+              "הכנות רגועות לשבת עם מוזיקה טובה ברקע",
+              "שיחה עמוקה וטובה אחד על אחד",
+              "שקט מוחלט ומנוחה טובה",
+              "יציאה להתאוורר בחוץ או בית קפה"
+            ],
+            followup: "איך אפשר לפנות לזה יותר מקום השבוע?"
+          },
+          {
+            promptForGuesser: "{me}, איזו מחווה קטנה באמצע השבוע הכי תשמח את {partner}?",
+            promptForTarget: "{me}, איזו מחווה קטנה באמצע השבוע באמת הכי משמחת אותך?",
+            options: [
+              "הודעה חמה ומפתיעה באמצע יום עמוס",
+              "מחשבה על פרט קטן שסופר עליו פעם",
+              "תכנון יציאה מושקעת מראש",
+              "מחמאה כנה ומילה טובה מהלב"
+            ],
+            followup: "מה הדרך שהכי נעים לך לקבל בה תשומת לב?"
+          },
+          {
+            promptForGuesser: "{me}, כשיש אי-הבנה קטנה, איך {partner} {p:[נוטה|נוטה]} להתמודד איתה?",
+            promptForTarget: "{me}, איך [אתה באמת נוטה|את באמת נוטה] להתמודד כשיש אי-הבנה קטנה?",
+            options: [
+              "לדבר וללבן את הדברים מיד בנחת",
+              "לקחת כמה דקות לחשוב בשקט ואז לדבר",
+              "להקליל את האווירה עם חיוך",
+              "להקשיב קודם לצד השני כדי להבין"
+            ],
+            followup: "איך תיצרו ביניכם תקשורת הכי נעימה ובטוחה?"
+          },
+          {
+            promptForGuesser: "{me}, איזה בילוי מוצאי שבת הכי ישמח את {partner}?",
+            promptForTarget: "{me}, איזה בילוי מוצאי שבת באמת הכי משמח אותך?",
+            options: [
+              "יציאה לבית קפה או גלידרייה טובה",
+              "הליכה נעימה ושיחה טובה באוויר הפתוח",
+              "מלווה מלכה חמים וביתי",
+              "מפגש חברים או משפחה"
+            ],
+            followup: "מתי עושים את זה במוצאי שבת הקרוב?"
+          },
+          {
+            promptForGuesser: "{me}, מה לדעתך {partner} הכי {p:[אוהב|אוהבת]} בקשר שלכם?",
+            promptForTarget: "{me}, מה באמת [אתה הכי אוהב|את הכי אוהבת] בקשר שלכם?",
+            options: [
+              "הפתיחות והיכולת לדבר על הכול",
+              "הצחוק המשותף והקלילות",
+              "תחושת השקט, הביטחון והאמון",
+              "הערכים והכיוון המשותף לחיים"
+            ],
+            followup: "איך ממשיכים לטפח את זה?"
+          },
+          {
+            promptForGuesser: "{me}, כש{partner} {p:[מתלבט|מתלבטת]} בהחלטה חשובה, מה הכי עוזר {p:[לו|לה]}?",
+            promptForTarget: "{me}, מה באמת הכי עוזר לך כש[אתה מתלבט|את מתלבטת]?",
+            options: [
+              "לסדר את היתרונות והחסרונות בקול רם",
+              "לשמוע זווית רגועה ותומכת ממי שקרוב אליי",
+              "להתפלל וללכת עם תחושת הלב",
+              "לישון על זה לילה אחד בנחת"
+            ],
+            followup: "איך {partner} {p:[יכול|יכולה]} לעזור לך ברגעים כאלה?"
+          },
+          {
+            promptForGuesser: "{me}, איזו שבת {partner} הכי {p:[מעדיף|מעדיפה]} בתקופה הזו?",
+            promptForTarget: "{me}, איזו שבת [אתה באמת הכי מעדיף|את באמת הכי מעדיפה]?",
+            options: [
+              "שבת משפחתית חמה ומלאת חיים",
+              "שבת רגועה ושקטה בלי לרוץ",
+              "שבת אצל חברים או בקהילה תוססת",
+              "שבת טיול או אירוח במקום חדש"
+            ],
+            followup: "מה עושה שבת למושלמת עבורך?"
+          },
+          {
+            promptForGuesser: "{me}, מה לדעתך {partner} {p:[יבחר|תבחר]} לעשות ביום חופש משותף?",
+            promptForTarget: "{me}, מה באמת היית [בוחר|בוחרת] לעשות ביום חופש משותף?",
+            options: [
+              "טיול טבע ומעיין בצפון",
+              "שיטוט רגוע בירושלים וקפה טוב",
+              "פיקניק מפנק מול הנוף",
+              "סדנת בישול או יצירה זוגית"
+            ],
+            followup: "איזה רעיון נשמע הכי כיפי לביצוע?"
+          },
+          {
+            promptForGuesser: "{me}, איזו מחמאה הכי נוגעת בלב של {partner}?",
+            promptForTarget: "{me}, איזו מחמאה באמת הכי נוגעת בלב שלך?",
+            options: [
+              "מחמאה על המידות והרגישות לאחר",
+              "מחמאה על החוכמה ודרך המחשבה",
+              "מחמאה על ההשקעה והאכפתיות",
+              "מחמאה על ההומור והשמחה שבי"
+            ],
+            followup: "תזכורת טובה להחמיא יותר!"
+          },
+          {
+            promptForGuesser: "{me}, כשמארחים אורחים, מה התפקיד הטבעי של {partner}?",
+            promptForTarget: "{me}, מה באמת התפקיד הטבעי שלך כשמארחים?",
+            options: [
+              "להיות אחראי/ת על האוכל והטעמים",
+              "לדאוג לאווירה, למוזיקה ולחיבור בין כולם",
+              "לעצב ולסדר את השולחן והבית",
+              "לוודא שלכל אורח יש בדיוק מה שהוא צריך"
+            ],
+            followup: "נשמע שאתם צוות אירוח מעולה!"
+          },
+          {
+            promptForGuesser: "{me}, מה לדעתך הדבר הראשון ש{partner} {p:[ישים|תשים]} לב אליו כשנכנסים לבית חדש?",
+            promptForTarget: "{me}, מה באמת הדבר הראשון ש[תשים|תשימי] לב אליו בבית חדש?",
+            options: [
+              "האור הטבעי והנוף מהחלון",
+              "המטבח ופינת האוכל לאירוח",
+              "הסלון והמקום לספרייה יפה",
+              "תחושת החמימות והשקט של הבית"
+            ],
+            followup: "איזה בית חלומות הייתם מעצבים?"
+          },
+          {
+            promptForGuesser: "{me}, איך {partner} הכי {p:[אוהב|אוהבת]} להביע אכפתיות?",
+            promptForTarget: "{me}, איך [אתה באמת הכי אוהב|את באמת הכי אוהבת] להביע אכפתיות?",
+            options: [
+              "בעזרה מעשית ובמעשים קטנים",
+              "במילים חמות, הודעות וברכות",
+              "בהקשבה מלאה וזמן איכות נקי",
+              "בפינוקים קטנים והפתעות"
+            ],
+            followup: "איזה כיף להכיר את שפת האהבה אחד של השנייה."
+          },
+          {
+            promptForGuesser: "{me}, מה לדעתך {partner} הכי {p:[מצפה|מצפה]} לו בחגים הקרובים?",
+            promptForTarget: "{me}, למה [אתה באמת הכי מצפה|את באמת הכי מצפה] בחגים?",
+            options: [
+              "האווירה המרוממת והתפילות",
+              "הזמן המשותף והחופש יחד",
+              "הארוחות החגיגיות והמשפחה",
+              "הטיולים בחול המועד"
+            ],
+            followup: "איזה חג הכי מיוחד בעיניך?"
+          },
+          {
+            promptForGuesser: "{me}, כש{partner} {p:[רוצה|רוצה]} להתפנק בסוף יום, מה הבחירה המועדפת?",
+            promptForTarget: "{me}, מה הפינוק המועדף עליך בסוף יום?",
+            options: [
+              "כוס תה צמחים או קפה טוב בשקט",
+              "שיחה ארוכה ורגועה עם {partner}",
+              "מוזיקה טובה וקריאה קלה",
+              "הליכה קצרה באוויר הנעים"
+            ],
+            followup: "מה הופך ערב רגיל לערב נעים?"
+          }
+        ],
+        blitz: [
+          "חלה מתוקה או חלה רגילה?",
+          "אירוח בשבת או להתארח?",
+          "גלידה בכוס או בגביע?",
+          "ספונטניות או תכנון מראש?",
+          "ניגון שקט או שיר מקפיץ?",
+          "טיול בחו״ל או חופשה בארץ?",
+          "שיחת טלפון או הודעה?",
+          "קינוח שוקולד או פירות?",
+          "סעודה שלישית בחורף או בקיץ?",
+          "מתנה שימושית או מכתב מהלב?",
+          "סלון גדול או מטבח גדול?",
+          "חופשה בהרים או ליד הים?",
+          "חתונה קטנה או גדולה?",
+          "זמירות שבת או סיפורים?",
+          "קניות לבית יחד או לחוד?",
+          "שעון אנלוגי או דיגיטלי?",
+          "גשם ראשון או שמש אביבית?",
+          "ארוחת בוקר מושקעת או ערב?",
+          "עציצים בבית או תמונות?",
+          "פלטה או מיחם ראשון בהכנות?",
+          "טיול זריחה או טיול שקיעה?",
+          "סרט דוקו או קומדיה?",
+          "לישון מוקדם או מאוחר?",
+          "סלט ירקות קצוץ או גס?",
+          "מחמאה בפרטי או מול כולם?"
+        ],
+        twist: [
+          {
+            type: "role_reversal",
+            icon: "coffee",
+            badge: "קלף הפתעה • היפוך תפקידים",
+            q: "{me}, מה {partner} הכי {p:[מעריך|מעריכה]} בך, ומה תמיד מעלה {p:[אצלו|אצלה]} חיוך?",
+            rule: "[ענה|עני] כאילו [אתה|את] {partner} שמדבר/ת עליך."
+          },
+          {
+            type: "us_question",
+            icon: "us",
+            badge: "קלף הפתעה • שאלת אנחנו",
+            q: "{me} ו-{partner}, איזה הרגל זוגי קטן וטוב הייתם רוצים לאמץ כבר השבוע?",
+            rule: "בחרו יחד רעיון אחד פשוט ונעים."
+          },
+          {
+            type: "two_minutes",
+            icon: "home",
+            badge: "קלף הפתעה • שתי דקות על השולחן",
+            q: "{me}, מה נותן לך תחושה של חיבור אמיתי ושמחה כשאתם ביחד?",
+            rule: "שתי דקות של הקשבה מלאה ושיחה כנה."
+          },
+          {
+            type: "us_question",
+            icon: "shabbat",
+            badge: "קלף הפתעה • שאלת אנחנו",
+            q: "{me} ו-{partner}, איך ייראה שולחן השבת המשותף שלכם בעזרת ה׳?",
+            rule: "תארו יחד את המנות, הזמירות והאורחים."
+          },
+          {
+            type: "role_reversal",
+            icon: "travel",
+            badge: "קלף הפתעה • היפוך תפקידים",
+            q: "{me}, לאיזה יעד {partner} {p:[היה לוקח|הייתה לוקחת]} אותך לטיול חלומות ומה הייתם עושים שם?",
+            rule: "[ספר|ספרי] את זה בגוף ראשון כאילו [אתה|את] {partner}."
+          },
+          {
+            type: "two_minutes",
+            icon: "compliment",
+            badge: "קלף הפתעה • שתי דקות על השולחן",
+            q: "{me}, איזו ברכה [אתה מברך|את מברכת] את הקשר שלכם לקראת הצעדים הבאים?",
+            rule: "[הפעל|הפעילי] את הטיימר ודברו מהלב."
+          },
+          {
+            type: "us_question",
+            icon: "home",
+            badge: "קלף הפתעה • שאלת אנחנו",
+            q: "{me} ו-{partner}, איזה ערך מרכזי יעמוד במרכז הבית שתקומו יחד?",
+            rule: "בחרו יחד משפט או עיקרון שמאחד אתכם."
+          },
+          {
+            type: "role_reversal",
+            icon: "music",
+            badge: "קלף הפתעה • היפוך תפקידים",
+            q: "{me}, איך {partner} {p:[מגיב|מגיבה]} כש{p:[הוא שמח|היא שמחה]} במיוחד ממשהו?",
+            rule: "[הדגם|הדגימי] ותאר/י בגוף ראשון כאילו [אתה|את] {partner}."
+          },
+          {
+            type: "two_minutes",
+            icon: "books",
+            badge: "קלף הפתעה • שתי דקות על השולחן",
+            q: "{me}, מה הדבר שהכי היית [רוצה|רוצה] שנזכור תמיד גם בתקופות עמוסות?",
+            rule: "שתי דקות של שיחה שקטה וממקדת."
+          },
+          {
+            type: "us_question",
+            icon: "coffee",
+            badge: "קלף הפתעה • שאלת אנחנו",
+            q: "{me} ו-{partner}, איזו מסורת דייטים קבועה הייתם רוצים לשמור גם בעוד שנים?",
+            rule: "קבעו יחד כלל זהב לדייטים שלכם."
+          },
+          {
+            type: "role_reversal",
+            icon: "food",
+            badge: "קלף הפתעה • היפוך תפקידים",
+            q: "{me}, מה התפריט המושלם של {partner} לארוחת ערב חגיגית?",
+            rule: "[פרט|פרטי] בגוף ראשון כאילו [אתה|את] {partner}."
+          },
+          {
+            type: "two_minutes",
+            icon: "shabbat",
+            badge: "קלף הפתעה • שתי דקות על השולחן",
+            q: "{me}, איך [אתה מרגיש|את מרגישה] שהאמונה והערכים שלכם מחברים ביניכם?",
+            rule: "שתי דקות של שיתוף פתוח."
+          },
+          {
+            type: "us_question",
+            icon: "compliment",
+            badge: "קלף הפתעה • שאלת אנחנו",
+            q: "{me} ו-{partner}, על איזה רגע משותף מהתקופה האחרונה אתם אומרים תודה?",
+            rule: "שתפו יחד במרכז השולחן."
+          }
+        ]
+      },
+
+      // ================== 3. מאורסים / נשואים ==================
+      long_term: {
+        light: [
+          {
+            icon: "shabbat",
+            q: "{me}, מה הרגע הכי מצחיק שקרה לך ול-{partner} בהכנות לשבת או לאירוח?",
+            followup: "איך זה נראה בלחץ של יום שישי לעומת היום?"
+          },
+          {
+            icon: "coffee",
+            q: "{me}, איזה משפט קבוע של {partner} [אתה כבר יודע|את כבר יודעת] לחקות מילה במילה?",
+            followup: "[תן|תני] חיקוי קצר — באהבה."
+          },
+          {
+            icon: "travel",
+            q: "{me}, אם הייתם חוזרים לדייט הראשון שלכם עם הידע של היום — מה היה קורה אחרת?",
+            followup: "הייתם מתרגשים פחות או אפילו יותר?"
+          },
+          {
+            icon: "food",
+            q: "איזו מנה שהכנתם יחד יצאה הכי מוצלחת — ואיזו הפכה לסיפור משעשע?",
+            followup: "מי מביניכם יותר מאלתר במטבח ומי נצמד למתכון?"
+          },
+          {
+            icon: "music",
+            q: "איזה שיר או ניגון של שבת וחג ישר מזכיר לך את הבית שלכם, {me}?",
+            followup: "איזה שיר תמיד משמח אותך לשמוע?"
+          },
+          {
+            icon: "home",
+            q: "{me}, איזה «כוח-על ביתי» היית [נותן|נותנת] ל{partner} כדי לשדרג את השגרה?",
+            followup: "ואיזה כוח-על היית [בוחר|בוחרת] לעצמך?"
+          },
+          {
+            icon: "coffee",
+            q: "{me}, אם היו עושים סרט קומדיה על השגרה שלכם — איך היו קוראים לו?",
+            followup: "איזו סצנה הייתה מופיעה בטריילר?"
+          },
+          {
+            icon: "shabbat",
+            q: "מה הדבר הכי מצחיק שקרה לכם כשהתארחתם או אירחתם בשבת, {me}?",
+            followup: "איך הצלחתם לשמור על פנים רציניות?"
+          },
+          {
+            icon: "travel",
+            q: "{me}, מי מביניכם תמיד שוכח משהו כשאורזים לטיול או לשבת — ומה זה בדרך כלל?",
+            followup: "מטען, מברשת שיניים או נרות שבת?"
+          },
+          {
+            icon: "food",
+            q: "איזה נשנוש לילי או פינוק במטבח {partner} {p:[יחשוב|תחשוב]} שנעלם מעצמו, {me}?",
+            followup: "הגיע הזמן להתוודות בחיוך!"
+          },
+          {
+            icon: "home",
+            q: "{me}, איזה הרגל או ביטוי של {partner} תמיד משעשע או מפתיע אותך מחדש?",
+            followup: "מתי קלטת את זה בפעם הראשונה?"
+          },
+          {
+            icon: "music",
+            q: "איזה שיר או ריקוד ישר מקפיץ את שניכם בחתונות ואירועים, {me}?",
+            followup: "מתי רקדתם ככה לאחרונה?"
+          },
+          {
+            icon: "books",
+            q: "{me}, מה הבדיחה הפנימית שלכם שאף אחד מבחוץ לא יבין לעולם?",
+            followup: "איך היא נולדה?"
+          },
+          {
+            icon: "coffee",
+            q: "אם {partner} {p:[היה פותח|הייתה פותחת]} עסק על בסיס התחביב הכי בולט {p:[שלו|שלה]} — מה זה היה, {me}?",
+            followup: "איזה תפקיד היית [לוקח|לוקחת] בעסק הזה?"
+          },
+          {
+            icon: "travel",
+            q: "{me}, מה הנסיעה הכי מצחיקה או בלתי צפויה שהייתה לכם יחד באוטו?",
+            followup: "מי היה אחראי על הניווט?"
+          },
+          {
+            icon: "shabbat",
+            q: "איזה מאכל של שבת [אתה|את] ו-{partner} לעולם לא תסכימו עליו, {me}?",
+            followup: "איך אתם פותרים את זה בשלום?"
+          },
+          {
+            icon: "food",
+            q: "{me}, מה הדבר הכי יצירתי שהכנתם לאכול כשהמקרר היה כמעט ריק?",
+            followup: "האם זה הפך למתכון קבוע?"
+          },
+          {
+            icon: "home",
+            q: "{me}, איזו מטלה עתידית בבית [אתה כבר מתנדב|את כבר מתנדבת] לקחת על עצמך בשמחה?",
+            followup: "בישולים, כלים, קניות או סידור השולחן?"
+          },
+          {
+            icon: "music",
+            q: "{me}, איזה שיר מהאירוסין או מהחתונה שלכם תמיד מעלה בך התרגשות ושמחה?",
+            followup: "מה עובר לך בראש כש[אתה שומע|את שומעת] אותו?"
+          },
+          {
+            icon: "books",
+            q: "אם הייתם זוכים בערב שלם בלי שום משימות וסידורים — מה הדבר הכי שטותי וכיפי שהייתם עושים, {me}?",
+            followup: "בלי שעון ובלי תכנונים!"
+          },
+          {
+            icon: "coffee",
+            q: "{me}, מה הדבר הכי חמוד ש{partner} {p:[עושה|עושה]} כשהוא/היא עייף/ה אחרי יום ארוך?",
+            followup: "איך [אתה מזהה|את מזהה] את זה מיד?"
+          },
+          {
+            icon: "travel",
+            q: "איזו חופשה זוגית חלומית [אתה מתכנן|את מתכננת] בראש ליום שבו יתפנה שבוע שלם, {me}?",
+            followup: "הרים, ים, היסטוריה או קולינריה?"
+          },
+          {
+            icon: "shabbat",
+            q: "{me}, איזה מנהג שבת חמוד אימצתם או תרצו לאמץ רק לעצמכם כזוג?",
+            followup: "משהו קטן שעושה את השבת שלכם לשלכם."
+          },
+          {
+            icon: "food",
+            q: "מי מביניכם בוחר מסעדה מהר יותר — ומי עובר על כל התפריט שלוש פעמים, {me}?",
+            followup: "מה המנה שתמיד מנצחת?"
+          },
+          {
+            icon: "home",
+            q: "{me}, איזה פריט לבית המשותף היית [רוצה|רוצה] לבחור ראשון כדי שיהיה לכם הכי נעים?",
+            followup: "פינת ישיבה, תאורה חמה או כלי אירוח?"
+          }
+        ],
+        deep: [
+          {
+            icon: "home",
+            q: "{me}, באיזו דרך הרגשת שצמחת או למדת על עצמך בזכות הקשר עם {partner}?",
+            followup: "מה הדבר הכי יפה שבניתם ביניכם עד עכשיו?"
+          },
+          {
+            icon: "compliment",
+            q: "{me}, איזה רגע משותף מהתקופה האחרונה גרם לך להרגיש הכרת הטוב אמיתית?",
+            followup: "מה הפך את הרגע הזה למיוחד עבורך?"
+          },
+          {
+            icon: "shabbat",
+            q: "{me}, מה הדבר ש{partner} {p:[עושה|עושה]} ביומיום שאולי נראה קטן, אבל [אתה ממש מעריך|את ממש מעריכה]?",
+            followup: "איך נזכור להאיר את הדברים הטובים האלה יותר?"
+          },
+          {
+            icon: "travel",
+            q: "{me}, איזו חוויה חדשה או יעד משותף היית [רוצה|רוצה] שתזכו להגשים יחד השנה?",
+            followup: "מה הצעד הראשון כדי לקבוע את זה?"
+          },
+          {
+            icon: "books",
+            q: "בעוד שלושים שנה בעזרת ה׳, על איזה רגע מהתקופה שלכם היום תיזכרו בחיוך הכי גדול?",
+            followup: "מה תגידו לעצמכם של היום?"
+          },
+          {
+            icon: "home",
+            q: "{me}, מה יהפוך את הבית המשותף שלכם למקום של שלווה, אמון וחום בעיניך?",
+            followup: "איזה רגע בבית ייתן לך הכי הרבה כוח?"
+          },
+          {
+            icon: "shabbat",
+            q: "איזה רגע של קדושה או חיבור רוחני יחד עם {partner} נחרט אצלך בלב במיוחד, {me}?",
+            followup: "זמירות שבת, דבר תורה, שיעור משותף או תפילה?"
+          },
+          {
+            icon: "compliment",
+            q: "{me}, איזו מידה טובה או רגישות גילית אצל {partner} רק אחרי שהכרתם לעומק?",
+            followup: "איך זה משפיע על האהבה וההערכה שלך?"
+          },
+          {
+            icon: "coffee",
+            q: "בתוך השגרה המהירה, מה עוזר לך ול-{partner} להישאר קשובים ומחוברים באמת, {me}?",
+            followup: "איזה עוגן זוגי הכי עובד לכם?"
+          },
+          {
+            icon: "books",
+            q: "{me}, איזה אתגר שעברתם יחד חיזק את האמון ביניכם יותר מכל?",
+            followup: "מה למדתם על הכוח שלכם כצוות?"
+          },
+          {
+            icon: "home",
+            q: "איזה מסר או דוגמה אישית [אתה הכי רוצה|את הכי רוצה] שהבית שתקומו יקרין החוצה, {me}?",
+            followup: "חום, פתיחות, שמחה או נתינה?"
+          },
+          {
+            icon: "compliment",
+            q: "{me}, במה {partner} {p:[הופך|הופכת]} אותך לאדם רגוע, שמח או שלם יותר?",
+            followup: "מתי הרגשת את זה השבוע?"
+          },
+          {
+            icon: "shabbat",
+            q: "איך היית [רוצה|רוצה] שיראו ימי שישי ושבתות שלכם בעוד חמש שנים בעזרת ה׳, {me}?",
+            followup: "איזו אווירה תמלא את הבית?"
+          },
+          {
+            icon: "coffee",
+            q: "{me}, מה הדרך הכי נעימה עבורך לקבל תמיכה מ{partner} כש[אתה עייף|את עייפה] או מוטרד/ת?",
+            followup: "הקשבה שקטה, מילה טובה או עזרה מעשית?"
+          },
+          {
+            icon: "travel",
+            q: "איזה חלום משותף של שניכם עדיין מחכה להגשמה — ומה יקרב אתכם אליו, {me}?",
+            followup: "איך נתחיל כבר החודש?"
+          },
+          {
+            icon: "books",
+            q: "{me}, איזה שיעור חשוב בזוגיות למדת לאחרונה?",
+            followup: "איך זה עוזר ביומיום?"
+          },
+          {
+            icon: "home",
+            q: "מה הדבר שהכי משמח אותך לראות אצל {partner} כש{p:[הוא שמח|היא שמחה]} ומצליח/ה, {me}?",
+            followup: "איך אתם חוגגים הצלחות קטנות יחד?"
+          },
+          {
+            icon: "compliment",
+            q: "{me}, איזו ברכה מתוך שבע הברכות או מהתפילה הכי מדברת אל הלב שלך בהקשר שלכם?",
+            followup: "אהבה ואחווה, שמחה וגילה, או בניין עדי עד?"
+          },
+          {
+            icon: "shabbat",
+            q: "איך שומרים על רעננות והתחדשות בקשר גם בתוך החיים העמוסים, {me}?",
+            followup: "דייטים קטנים, הפתעות או שיחות נפש?"
+          },
+          {
+            icon: "coffee",
+            q: "{me}, על איזה הרגל זוגי שלכם [אתה הכי שמח|את הכי שמחה] שלא ויתרתם עליו?",
+            followup: "קפה של בוקר, הליכה בערב או שיחת סיכום שבוע?"
+          },
+          {
+            icon: "books",
+            q: "איזה זיכרון מהדרך המשותפת שלכם נותן לך ביטחון בכל פעם ש[אתה נזכר|את נזכרת] בו, {me}?",
+            followup: "למה דווקא הרגע הזה?"
+          },
+          {
+            icon: "home",
+            q: "{me}, מה הדבר שהכי חשוב לך ש{partner} {p:[ירגיש|תרגיש]} בכל יום בקשר ובבית שלכם?",
+            followup: "אהוב/ה, מוערך/ת, רגוע/ה ובטוח/ה?"
+          },
+          {
+            icon: "travel",
+            q: "איזו מסורת זוגית או משפחתית חדשה יצרתם בעצמכם ושווה להעביר הלאה, {me}?",
+            followup: "בחגים, בשבתות או בימי הולדת?"
+          },
+          {
+            icon: "compliment",
+            q: "{me}, מה הדבר שהכי מרגש אותך במחשבה על העתיד שלכם יחד?",
+            followup: "איזו תקווה גדולה יש לך בלב?"
+          },
+          {
+            icon: "shabbat",
+            q: "איך [אתה רואה|את רואה] את השותפות הרוחנית והערכית שלכם צומחת יחד, {me}?",
+            followup: "באיזה תחום בא לך שנתחזק או נלמד יחד?"
+          }
+        ],
+        tasks: [
+          {
+            icon: "compliment",
+            q: "{me}, [אמור|אמרי] תודה והכרת הטוב ל{partner} על דבר אחד ספציפי מהשבוע האחרון.",
+            followup: "מה זה גרם לך להרגיש?"
+          },
+          {
+            icon: "home",
+            q: "{me}, [תן|תני] ל{partner} מחמאה על משהו ש{p:[הוא מביא|היא מביאה]} לקשר ולבית שלכם.",
+            followup: "למה הדרך שלכם לא הייתה נראית אותו דבר בלי זה?"
+          },
+          {
+            icon: "travel",
+            q: "{me}, [היזכר|היזכרי] בדייט או בטיול אהוב שלכם ו[תאר|תארי] ל{partner} מה הכי זכור לך משם.",
+            followup: "{partner}, מה הזיכרון שלך מאותו יום?"
+          },
+          {
+            icon: "coffee",
+            q: "{me}, [אחל|אחלי] ל{partner} ברכה אחת מהלב לחודש הקרוב.",
+            followup: "ברכה מכל הלב..."
+          },
+          {
+            icon: "music",
+            q: "{me}, [ספר|ספרי] ל{partner} איזו תכונה {p:[שלו|שלה]} [אתה הכי אוהב|את הכי אוהבת] היום יותר מבעבר.",
+            followup: "איך ראית את התכונה הזו גדלה?"
+          },
+          {
+            icon: "compliment",
+            q: "{me}, [ציין|צייני] דבר אחד ש{partner} {p:[עושה|עושה]} בשבילך בשקט בלי לבקש קרדיט.",
+            followup: "הגיע הזמן להגיד על זה תודה גדולה."
+          },
+          {
+            icon: "home",
+            q: "{me}, [תאר|תארי] ל{partner} רגע שבו הרגשת גאווה אמיתית להיות {p:[איתו|איתה]}.",
+            followup: "מה קרה באותו רגע?"
+          },
+          {
+            icon: "shabbat",
+            q: "{me}, [אמור|אמרי] ל{partner} מה הדבר הכי יפה בעיניך בדרך שבה אתם חווים שבת וחג.",
+            followup: "איך אפשר להוסיף לזה עוד קצת קסם?"
+          },
+          {
+            icon: "coffee",
+            q: "{me}, [הצע|הציעי] ל{partner} דייט זוגי מפתיע לשבוע הקרוב.",
+            followup: "קבעו יום ושעה כבר עכשיו!"
+          },
+          {
+            icon: "compliment",
+            q: "{me}, [ספר|ספרי] ל{partner} איזה הרגל או ביטוי {p:[שלו|שלה]} נדבק בך באהבה.",
+            followup: "הכי כיף להידבק בדברים טובים."
+          },
+          {
+            icon: "books",
+            q: "{me}, [שתף|שתפי] את {partner} בזיכרון מתוק מתקופת האירוסין או תחילת הקשר.",
+            followup: "כמה עברתם יחד מאז!"
+          },
+          {
+            icon: "food",
+            q: "{me}, [הזמן|הזמיני] את {partner} לארוחה או קינוח אהוב שהיית [שמח|שמחה] להכין או לקנות {p:[לו|לה]}.",
+            followup: "פינוק קטן שעושה שמח."
+          },
+          {
+            icon: "compliment",
+            q: "{me}, [תאר|תארי] את {partner} כשותף/ה לחיים בשלוש מילים מחזקות.",
+            followup: "מילים שבונות בית."
+          },
+          {
+            icon: "travel",
+            q: "{me}, [בחר|בחרי] יעד לחופשה זוגית קצרה ו[שכנע|שכנעי] את {partner} למה כדאי לנסוע לשם.",
+            followup: "{partner}, השתכנעת?"
+          },
+          {
+            icon: "home",
+            q: "{me}, [ספר|ספרי] ל{partner} על דבר אחד ש[אתה מעריך|את מעריכה] בדרך שבה אתם מקבלים החלטות יחד.",
+            followup: "הכוח של ההקשבה ההדדית."
+          },
+          {
+            icon: "music",
+            q: "{me}, [הקדש|הקדישי] ל{partner} ניגון או שיר שמבטא את הקשר שלכם.",
+            followup: "ולמה דווקא השיר הזה?"
+          },
+          {
+            icon: "compliment",
+            q: "{me}, [אמור|אמרי] ל{partner} מה הדבר הראשון שמשך את לבך אצלו/אצלה — ועדיין קיים.",
+            followup: "מתנה שלא נגמרת."
+          },
+          {
+            icon: "shabbat",
+            q: "{me}, [ברך|ברכי] את הבית והזוגיות שלכם בברכה חמה לשנה הקרובה.",
+            followup: "אמן ואמן."
+          },
+          {
+            icon: "coffee",
+            q: "{me}, [שתף|שתפי] את {partner} במשהו קטן שיעשה לך טוב השבוע.",
+            followup: "מתנה של תקשורת פתוחה."
+          },
+          {
+            icon: "compliment",
+            q: "{me}, [תן|תני] ל{partner} מחמאה על הנתינה וטוב הלב {p:[שלו|שלה]}.",
+            followup: "טוב הלב שמאיר את הבית."
+          }
+        ],
+        guess: [
+          {
+            promptForGuesser: "{me}, אם הייתם מקבלים ערב פנוי לגמרי, מה {partner} {p:[יבחר|תבחר]} לעשות?",
+            promptForTarget: "{me}, מה באמת היית [בוחר|בוחרת] לעשות בערב פנוי לגמרי?",
+            options: [
+              "ארוחת ערב שקטה וטובה רק שנינו",
+              "יציאה לטיול לילי או תצפית יפה",
+              "ערב רגוע בבית עם תה ועוגה טובה",
+              "ביקור ספונטני אצל משפחה או חברים קרובים"
+            ],
+            followup: "בואו נקבע את זה לערב הפנוי הבא."
+          },
+          {
+            promptForGuesser: "{me}, איזה רגע בשבת {partner} הכי {p:[מחכה|מחכה]} לו כל השבוע?",
+            promptForTarget: "{me}, לאיזה רגע בשבת [אתה באמת הכי מחכה|את באמת הכי מחכה] כל השבוע?",
+            options: [
+              "השקט והשלווה של כניסת שבת",
+              "סעודת שבת רגועה ושיחה ארוכה",
+              "מנוחת צהריים וקריאה בנחת",
+              "סעודה שלישית וזמירות לקראת שבוע חדש"
+            ],
+            followup: "איך תשמרו על הרגע הזה מיוחד השבת?"
+          },
+          {
+            promptForGuesser: "{me}, מה הדבר שהכי מרגיע את {partner} כשיש שבוע עמוס?",
+            promptForTarget: "{me}, מה באמת הכי מרגיע אותך כשיש שבוע עמוס?",
+            options: [
+              "שעוזרים לי להוריד משימה אחת מהרשימה",
+              "מילה חמה והקשבה בלי עצות",
+              "שיחת טלפון רגועה או כוס קפה יחד",
+              "שעה של שקט ומנוחה מוחלטת"
+            ],
+            followup: "איך תפרגנו את זה אחד לשנייה השבוע?"
+          },
+          {
+            promptForGuesser: "{me}, איזו הפתעה קטנה הכי תשמח את {partner}?",
+            promptForTarget: "{me}, איזו הפתעה קטנה באמת הכי משמחת אותך?",
+            options: [
+              "פתק או מכתב קטן עם כמה מילים מהלב",
+              "מאפה או פינוק אהוב שמביאים למפגש",
+              "תכנון דייט זוגי בהפתעה",
+              "זמן איכות נקי בלי טלפונים"
+            ],
+            followup: "רמז דק לעתיד הקרוב..."
+          },
+          {
+            promptForGuesser: "{me}, מה לדעתך הזיכרון הכי חזק של {partner} מהדייטים הראשונים שלכם?",
+            promptForTarget: "{me}, מה באמת הזיכרון הכי חזק שלך מהדייטים הראשונים?",
+            options: [
+              "השיחה שזרמה בלי לשים לב לשעון",
+              "הצחוק המשותף ששבר את הקרח",
+              "הרגע שבו הבנתי שיש פה משהו מיוחד",
+              "המקום שבו ישבנו והאווירה"
+            ],
+            followup: "איזה כיף להיזכר בהתחלה!"
+          },
+          {
+            promptForGuesser: "{me}, איזו מחווה יומיומית של {partner} הכי מחממת {p:[לו|לה]} את הלב?",
+            promptForTarget: "{me}, איזו מחווה יומיומית באמת הכי מחממת לך את הלב?",
+            options: [
+              "להביא קפה או שתייה בדיוק כמו שאני אוהב/ת",
+              "הודעת התעניינות באמצע היום",
+              "הכרת הטוב ותודה על הדברים הקטנים",
+              "הקשבה מלאה בסוף יום עמוס"
+            ],
+            followup: "הדברים הקטנים הם הדברים הגדולים."
+          },
+          {
+            promptForGuesser: "{me}, כש{partner} {p:[חושב|חושבת]} על טיול יום זוגי מושלם, מה בראש הרשימה?",
+            promptForTarget: "{me}, מה באמת בראש הרשימה שלך לטיול יום זוגי מושלם?",
+            options: [
+              "נוף ירוק ושקט מוחלט בצפון",
+              "טיולי מעיינות ותצפיות שקיעה",
+              "שיטוט רגוע בירושלים ובתי קפה",
+              "סיור או סדנה זוגית עם חוויות חדשות"
+            ],
+            followup: "מתי יוצאים לדרך?"
+          },
+          {
+            promptForGuesser: "{me}, איזה חלק באירוח שבת הכי משמח את {partner}?",
+            promptForTarget: "{me}, איזה חלק באירוח שבת באמת הכי משמח אותך?",
+            options: [
+              "השיחות העמוקות סביב השולחן",
+              "לראות את האורחים נהנים מהאוכל",
+              "השירה והזמירות יחד",
+              "התחושה שהשולחן פתוח ומזמין"
+            ],
+            followup: "שולחן פתוח לרווחה!"
+          },
+          {
+            promptForGuesser: "{me}, איך {partner} הכי {p:[אוהב|אוהבת]} לציין תאריך מיוחד?",
+            promptForTarget: "{me}, איך [אתה באמת הכי אוהב|את באמת הכי אוהבת] לציין תאריך מיוחד?",
+            options: [
+              "מכתב אישי ארוך מהלב",
+              "יציאה מושקעת למקום מיוחד",
+              "טיול משותף וצילום מזכרת",
+              "פיקניק חגיגי מול הנוף לאור שקיעה"
+            ],
+            followup: "רעיון מעולה לפעם הבאה!"
+          },
+          {
+            promptForGuesser: "{me}, מה הדבר ש{partner} הכי {p:[גאה|גאה]} בו בקשר ובדרך שלכם?",
+            promptForTarget: "{me}, מה הדבר ש[אתה באמת הכי גאה|את באמת הכי גאה] בו בקשר ובדרך שלכם?",
+            options: [
+              "החמימות והאווירה הנעימה בינינו",
+              "התקשורת הפתוחה והכבוד ההדדי",
+              "הקדושה, השבת והערכים המשותפים",
+              "השמחה וההומור שיש לנו יחד"
+            ],
+            followup: "שתזכו להמשיך לבנות ולהאיר!"
+          }
+        ],
+        blitz: [
+          "שבת אצל ההורים שלו או אצל ההורים שלה?",
+          "סלטים מבושלים או סלטים חיים?",
+          "קניות לשבת בחמישי או בשישי?",
+          "טיול בצפון או בירושלים?",
+          "תה עם נענע או קפה הפוך?",
+          "טיול בוקר או טיול שקיעה?",
+          "מפגש חברים או דייט זוגי שקט?",
+          "עוגת גבינה או עוגת שמרים?",
+          "מוזיקה שקטה או שמחה?",
+          "ברכה כתובה או מתנה מפתיעה?",
+          "כלים מיד אחרי הארוחה או בבוקר?",
+          "חמין בשרי או צמחוני?",
+          "מיזוג על 22 או 25 מעלות?",
+          "לישון מוקדם בשישי או להישאר ערים?",
+          "חלה קלועה או לחמניות שבת?",
+          "פיקניק בטבע או מסעדה?",
+          "סידור בערב או בבוקר?",
+          "שוקולד מריר או שוקולד חלב?",
+          "תצפית להרים או טיילת ליד הים?",
+          "קידוש על יין אדום או מיץ ענבים?",
+          "מוצאי שבת ביציאה או בשיחה ארוכה?",
+          "תמונות מודפסות באלבום או בטלפון?",
+          "טיול רגלי או נסיעה ברכב?",
+          "זמירות ליל שבת או שבת בבוקר?",
+          "הפתעה קטנה באמצע שבוע או במוצ״ש?"
+        ],
+        twist: [
+          {
+            type: "role_reversal",
+            icon: "home",
+            badge: "קלף הפתעה • היפוך תפקידים",
+            q: "{me}, איך נראה יום שישי אידיאלי מבחינתך ומה הכי משמח אותך בו?",
+            rule: "[ענה|עני] בגוף ראשון כאילו [אתה|את] {partner}."
+          },
+          {
+            type: "us_question",
+            icon: "us",
+            badge: "קלף הפתעה • שאלת אנחנו",
+            q: "{me} ו-{partner}, מה הופך את הקשר והדרך שלכם למיוחדים דווקא בדרך שלכם?",
+            rule: "שאלה פתוחה לשניכם יחד במרכז השולחן."
+          },
+          {
+            type: "two_minutes",
+            icon: "compliment",
+            badge: "קלף הפתעה • שתי דקות על השולחן",
+            q: "{me}, על מה היית [רוצה|רוצה] להגיד ל{partner} תודה והכרת הטוב שלא יצא לך להגיד לאחרונה?",
+            rule: "שתי דקות של הקשבה מלאה ונוכחות."
+          },
+          {
+            type: "us_question",
+            icon: "travel",
+            badge: "קלף הפתעה • שאלת אנחנו",
+            q: "{me} ו-{partner}, איזו הרפתקה או חוויה חדשה תרצו לסמן עליה וי בשנה הקרובה?",
+            rule: "בחרו יחד יעד אחד מרגש."
+          },
+          {
+            type: "role_reversal",
+            icon: "coffee",
+            badge: "קלף הפתעה • היפוך תפקידים",
+            q: "{me}, מה הדבר שהכי מצחיק את {partner} ביום-יום ואיך {p:[הוא מגיב|היא מגיבה]}?",
+            rule: "[ספר|ספרי] וחקה/י בחיוך כאילו [אתה|את] {partner}."
+          },
+          {
+            type: "two_minutes",
+            icon: "shabbat",
+            badge: "קלף הפתעה • שתי דקות על השולחן",
+            q: "{me}, איזה רגע משותף שלנו מהתקופה האחרונה היית [רוצה|רוצה] לשמור בקפסולת זמן?",
+            rule: "שתי דקות של זיכרונות טובים והודיה."
+          },
+          {
+            type: "us_question",
+            icon: "home",
+            badge: "קלף הפתעה • שאלת אנחנו",
+            q: "{me} ו-{partner}, איזה הרגל שבועי קטן ישדרג לכם את הזוגיות בחודש הקרוב?",
+            rule: "החליטו יחד על צעד פשוט ונעים."
+          },
+          {
+            type: "role_reversal",
+            icon: "compliment",
+            badge: "קלף הפתעה • היפוך תפקידים",
+            q: "{me}, מה {partner} הכי {p:[אוהב|אוהבת]} בך וגאה בך עליו?",
+            rule: "[אמור|אמרי] את זה בגוף ראשון בקול של {partner}."
+          },
+          {
+            type: "two_minutes",
+            icon: "books",
+            badge: "קלף הפתעה • שתי דקות על השולחן",
+            q: "{me}, איזו תפילה או חלום משותף היית [רוצה|רוצה] שנשים בראש סדר העדיפויות שלנו?",
+            rule: "שתי דקות של הקשבה כנה."
+          },
+          {
+            type: "us_question",
+            icon: "food",
+            badge: "קלף הפתעה • שאלת אנחנו",
+            q: "{me} ו-{partner}, מה סעודת השבת החלומית שהייתם מבשלים יחד אחרי החתונה?",
+            rule: "הרכיבו תפריט מלא מההתחלה ועד הקינוח."
+          },
+          {
+            type: "role_reversal",
+            icon: "music",
+            badge: "קלף הפתעה • היפוך תפקידים",
+            q: "{me}, איך {partner} {p:[מתאר|מתארת]} את הדייט הכי טוב שהיה לכם יחד?",
+            rule: "[ספר|ספרי] את הסיפור בגוף ראשון כאילו [אתה|את] {partner}."
+          },
+          {
+            type: "two_minutes",
+            icon: "coffee",
+            badge: "קלף הפתעה • שתי דקות על השולחן",
+            q: "{me}, מה נותן לך שלווה ושמחה בלב כש[אתה מסתכל|את מסתכלת] על הדרך שעשינו יחד?",
+            rule: "שתי דקות של הוקרה ואהבה."
+          },
+          {
+            type: "us_question",
+            icon: "compliment",
+            badge: "קלף הפתעה • שאלת אנחנו",
+            q: "{me} ו-{partner}, איזו ברכה הייתם מאחלים לעצמכם לקראת הקמת הבית המשותף?",
+            rule: "ברכו יחד מכל הלב."
+          }
+        ]
+      }
+    };
+
+    const CLOSING_QUESTIONS = [
+      "{p1} ו-{p2}, מה הרגע שהכי נהניתם ממנו הערב?",
+      "מה הדבר שהכי הייתם רוצים לעשות יחד בפעם הבאה שתיפגשו?",
+      "איזו מחשבה טובה או חיוך אתם לוקחים איתכם מהשיחה הערב?",
+      "על איזה נושא שדיברתם עליו הערב בא לכם להמשיך לדבר בפעם הבאה?"
+    ];
+
+    /**
+     * =========================================================================
+     * ניהול מצב המשחק (State Management)
+     * =========================================================================
+     */
+    const state = {
+      screen: "home",
+      stageKey: "first_dates",
+
+      players: {
+        A: { rawName: "", name: "שחקן א׳", gender: "M" },
+        B: { rawName: "", name: "שחקנית ב׳", gender: "F" }
+      },
+
+      activePlayer: "A",
+      facingPlayer: "A",
+      turnCount: 0,
+      history: [],
+      usedIndices: {
+        light: [],
+        deep: [],
+        tasks: [],
+        guess: [],
+        twist: []
+      },
+
+      turnMode: "question", // question | task | guess | blitz | twist
+      selectedVibe: "light",
+      currentCard: null,
+
+      // מצב שלב בול בפגיעה
+      guessStep: "guessing", // guessing | answering | revealed
+      guesserIndex: null,
+      targetIndex: null,
+
+      // מצב סיבוב בזק (10 שאלות × 5 שניות)
+      blitzQuestions: [],
+      blitzIndex: 0,
+      blitzTimeLeft: 5.0,
+      blitzInterval: null,
+      blitzCompleted: false,
+
+      // טיימר שתי דקות על השולחן
+      twoMinTimeLeft: 120,
+      twoMinInterval: null,
+      twoMinRunning: false
+    };
+
+    const stageEl = document.getElementById("rotating-stage");
+    const cardEl = document.getElementById("card-container");
+    const topBarEl = document.getElementById("top-bar");
+    const footerEl = document.getElementById("app-footer");
+    const headerUnifiedStatus = document.getElementById("header-unified-status");
+    const headerTurnDot = document.getElementById("header-turn-dot");
+    const headerGameActions = document.getElementById("header-game-actions");
+
+    function clearAllTimers() {
+      if (state.blitzInterval) {
+        clearInterval(state.blitzInterval);
+        state.blitzInterval = null;
+      }
+      if (state.twoMinInterval) {
+        clearInterval(state.twoMinInterval);
+        state.twoMinInterval = null;
+      }
+      state.twoMinRunning = false;
+    }
+
+    function setFacingPlayer(playerKey) {
+      state.facingPlayer = playerKey;
+      if (playerKey === "B") {
+        stageEl.style.transform = "rotate(180deg)";
+      } else {
+        stageEl.style.transform = "rotate(0deg)";
+      }
+    }
+
+    function manualFlipStage() {
+      const nextFacing = state.facingPlayer === "A" ? "B" : "A";
+      setFacingPlayer(nextFacing);
+    }
+
+    function updateUnifiedTopBar() {
+      if (state.screen === "home") {
+        topBarEl.classList.add("hidden");
+        if (footerEl) footerEl.classList.remove("hidden");
+        return;
+      }
+
+      topBarEl.classList.remove("hidden");
+
+      if (state.screen === "start") {
+        headerUnifiedStatus.textContent = "בינינו • פרטי הערב";
+        headerTurnDot.className = "w-2.5 h-2.5 rounded-full bg-[#D9826C] shrink-0";
+        headerGameActions.classList.add("hidden");
+        headerGameActions.classList.remove("flex");
+        if (footerEl) footerEl.classList.remove("hidden");
+        return;
+      }
+
+      if (state.screen === "summary") {
+        headerUnifiedStatus.textContent = `${state.players.A.name} ו-${state.players.B.name} • סיכום`;
+        headerTurnDot.className = "w-2.5 h-2.5 rounded-full bg-[#6E8F76] shrink-0";
+        headerGameActions.classList.add("hidden");
+        headerGameActions.classList.remove("flex");
+        if (footerEl) footerEl.classList.remove("hidden");
+        return;
+      }
+
+      const me = getActivePlayerObj();
+      const isA = state.activePlayer === "A";
+      headerUnifiedStatus.textContent = `המסך פונה אל ${me.name}`;
+      headerTurnDot.className = `w-2.5 h-2.5 rounded-full shrink-0 animate-pulse ${
+        isA ? "bg-[#D9826C]" : "bg-[#6E8F76]"
+      }`;
+      headerGameActions.classList.remove("hidden");
+      headerGameActions.classList.add("flex");
+      if (footerEl) footerEl.classList.remove("hidden");
+    }
+
+    function goToSetupScreen() {
+      clearAllTimers();
+      state.screen = "start";
+      setFacingPlayer("A");
+      updateUnifiedTopBar();
+      renderStartScreen();
+    }
+
+    function getActivePlayerObj() {
+      return state.players[state.activePlayer];
+    }
+
+    function getPartnerPlayerObj() {
+      return state.players[state.activePlayer === "A" ? "B" : "A"];
+    }
+
+    function pickUniqueRandomItem(categoryKey) {
+      const bank = QUESTION_BANK[state.stageKey][categoryKey];
+      if (!bank || bank.length === 0) return null;
+
+      if (!state.usedIndices[categoryKey]) {
+        state.usedIndices[categoryKey] = [];
+      }
+
+      if (state.usedIndices[categoryKey].length >= bank.length) {
+        state.usedIndices[categoryKey] = [];
+      }
+
+      const available = bank
+        .map((_, idx) => idx)
+        .filter((idx) => !state.usedIndices[categoryKey].includes(idx));
+
+      const chosenIdx = available[Math.floor(Math.random() * available.length)];
+      state.usedIndices[categoryKey].push(chosenIdx);
+      return bank[chosenIdx];
+    }
+
+    function startNewGame() {
+      const inputA = document.getElementById("input-name-a");
+      const inputB = document.getElementById("input-name-b");
+
+      const rawA = inputA ? inputA.value.trim() : state.players.A.rawName;
+      const rawB = inputB ? inputB.value.trim() : state.players.B.rawName;
+
+      state.players.A.rawName = rawA;
+      state.players.B.rawName = rawB;
+      state.players.A.name = rawA || (state.players.A.gender === "M" ? "שחקן א׳" : "שחקנית א׳");
+      state.players.B.name = rawB || (state.players.B.gender === "M" ? "שחקן ב׳" : "שחקנית ב׳");
+
+      state.turnCount = 0;
+      state.history = [];
+      state.usedIndices = { light: [], deep: [], tasks: [], guess: [], twist: [] };
+      state.activePlayer = Math.random() < 0.5 ? "A" : "B";
+      state.screen = "game";
+
+      prepareNextTurn(false);
+    }
+
+    function selectStageKey(key) {
+      state.stageKey = key;
+      renderStartScreen();
+    }
+
+    function selectPlayerGender(playerKey, gender) {
+      state.players[playerKey].gender = gender;
+      const inputEl = document.getElementById(`input-name-${playerKey.toLowerCase()}`);
+      if (inputEl) {
+        state.players[playerKey].rawName = inputEl.value.trim();
+      }
+      renderStartScreen();
+    }
+
+    function prepareNextTurn(switchPlayer = true) {
+      clearAllTimers();
+
+      if (switchPlayer) {
+        state.activePlayer = state.activePlayer === "A" ? "B" : "A";
+      }
+
+      state.turnCount += 1;
+      setFacingPlayer(state.activePlayer);
+      assignRandomCardForCurrentTurn();
+      updateUnifiedTopBar();
+      renderGameScreen();
+    }
+
+    function swapCurrentQuestion() {
+      clearAllTimers();
+      setFacingPlayer(state.activePlayer);
+      assignRandomCardForCurrentTurn();
+      updateUnifiedTopBar();
+      renderGameScreen();
+    }
+
+    function assignRandomCardForCurrentTurn() {
+      const modes = ["question", "question", "task", "guess", "twist", "blitz"];
+      let chosenMode = modes[Math.floor(Math.random() * modes.length)];
+
+      // מניעת חזרה מיידית על בזק או טוויסט פעמיים ברצף
+      if ((chosenMode === "blitz" || chosenMode === "twist") && state.turnMode === chosenMode) {
+        chosenMode = Math.random() < 0.6 ? "question" : "task";
+      }
+
+      state.turnMode = chosenMode;
+
+      if (chosenMode === "question") {
+        const vibe = Math.random() < 0.52 ? "light" : "deep";
+        state.selectedVibe = vibe;
+        state.currentCard = pickUniqueRandomItem(vibe);
+        state.history.push({ mode: "question", vibe });
+      } else if (chosenMode === "task") {
+        state.currentCard = pickUniqueRandomItem("tasks");
+        state.history.push({ mode: "task", vibe: "light" });
+      } else if (chosenMode === "guess") {
+        state.currentCard = pickUniqueRandomItem("guess");
+        state.guessStep = "guessing";
+        state.guesserIndex = null;
+        state.targetIndex = null;
+        state.history.push({ mode: "guess", vibe: "light" });
+      } else if (chosenMode === "twist") {
+        state.currentCard = pickUniqueRandomItem("twist");
+        state.twoMinTimeLeft = 120;
+        state.twoMinRunning = false;
+        state.history.push({ mode: "twist", vibe: "deep" });
+      } else if (chosenMode === "blitz") {
+        const pool = [...QUESTION_BANK[state.stageKey].blitz];
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        state.blitzQuestions = pool.slice(0, 10);
+        state.blitzIndex = 0;
+        state.blitzTimeLeft = 5.0;
+        state.blitzCompleted = false;
+        state.history.push({ mode: "blitz", vibe: "light" });
+      }
+    }
+
+    function openEndSummary() {
+      clearAllTimers();
+      state.screen = "summary";
+      setFacingPlayer("A");
+      updateUnifiedTopBar();
+      renderSummaryScreen();
+    }
+
+    function backToStart() {
+      clearAllTimers();
+      state.screen = "start";
+      setFacingPlayer("A");
+      updateUnifiedTopBar();
+      renderStartScreen();
+    }
+
+    /**
+     * =========================================================================
+     * רינדור מסך הבית הפואטי בצבעי מים לפני מסך הפרטים הטכניים
+     * =========================================================================
+     */
+    function renderHomeScreen() {
+      updateUnifiedTopBar();
+      cardEl.innerHTML = `
+        <div class="animate-card flex flex-col justify-between items-center h-full py-4 px-2 text-center">
+          <div class="animate-slip-1 text-xs font-bold tracking-widest text-[#8A6234] uppercase pt-2">
+            קלפי שיח וקרבה לדייט
+          </div>
+
+          <div class="flex-1 flex flex-col items-center justify-center w-full my-1">
+            <div class="animate-pigment-bloom w-full flex justify-center -mb-2">
+              ${WATERCOLOR_PAINTINGS.homeHero}
+            </div>
+
+            <h1
+              class="font-serif-editorial font-black text-[#2C2724] tracking-tight leading-none select-none"
+              style="font-size: clamp(4.2rem, 17vw, 6.2rem);"
+            >
+              ${animateWordsHtml("בינינו")}
+            </h1>
+
+            ${BRUSH_DIVIDER_SVG}
+
+            <p class="animate-slip-2 font-serif-editorial text-lg sm:text-xl font-bold text-[#5A5049] mt-2 max-w-xs leading-snug">
+              משחק שיח זוגי לדייט
+            </p>
+            <p class="animate-slip-3 text-xs sm:text-sm text-[#7A6F67] mt-1 max-w-[260px] leading-relaxed">
+              מניחים את הטלפון במרכז השולחן, והשיחה זורמת מעצמה
+            </p>
+          </div>
+
+          <div class="w-full pb-2">
+            <button
+              type="button"
+              onclick="goToSetupScreen()"
+              class="brush-btn brush-wash-terracotta touch-action-btn w-full py-4 font-bold text-xl sm:text-2xl text-white"
+            >
+              להתחלת הערב
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * רינדור מסך הפתיחה (פרטי השחקנים) — מותאם למובייל ללא גלילה ובכפתורי משיכת מכחול
+     * =========================================================================
+     */
+    function renderStartScreen() {
+      const stages = [
+        { key: "first_dates", label: "דייטים ראשונים", sub: "היכרות נעימה, קלילות ועומק" },
+        { key: "new_relationship", label: "היכרות מתקדמת", sub: "חיבור, חלומות ובניית קשר" },
+        { key: "long_term", label: "מאורסים / נשואים", sub: "הוקרה, הומור ושיח מהלב" }
+      ];
+
+      cardEl.innerHTML = `
+        <div class="animate-card flex flex-col justify-between h-full py-1 px-1">
+          <div class="text-center pt-1">
+            <h2 class="font-serif-editorial text-2xl sm:text-3xl font-black text-[#2C2724]">מי יושב סביב השולחן?</h2>
+            ${BRUSH_DIVIDER_SVG}
+          </div>
+
+          <div class="space-y-2.5 my-auto">
+            <!-- שחקן א׳ -->
+            <div class="brush-btn-pill brush-wash-soft-peach p-3">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-extrabold text-[#8A4636]">צד א׳ (קרוב לתחתית המסך)</span>
+                <div class="flex gap-1.5">
+                  <button
+                    type="button"
+                    onclick="selectPlayerGender('A', 'M')"
+                    class="brush-btn-pill px-3 py-1 text-xs font-bold ${
+                      state.players.A.gender === "M"
+                        ? "brush-wash-terracotta text-white"
+                        : "bg-white/60 text-[#6B615A]"
+                    }"
+                  >
+                    זכר
+                  </button>
+                  <button
+                    type="button"
+                    onclick="selectPlayerGender('A', 'F')"
+                    class="brush-btn-pill px-3 py-1 text-xs font-bold ${
+                      state.players.A.gender === "F"
+                        ? "brush-wash-terracotta text-white"
+                        : "bg-white/60 text-[#6B615A]"
+                    }"
+                  >
+                    נקבה
+                  </button>
+                </div>
+              </div>
+              <input
+                id="input-name-a"
+                type="text"
+                value="${state.players.A.rawName}"
+                placeholder="השם של צד א׳..."
+                class="watercolor-input w-full px-3.5 py-2 text-sm font-bold text-[#2C2724] placeholder-[#9B8E84]"
+              />
+            </div>
+
+            <!-- שחקן ב׳ -->
+            <div class="brush-btn-pill brush-wash-soft-sage p-3">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-extrabold text-[#3F5946]">צד ב׳ (מולך מעבר לשולחן)</span>
+                <div class="flex gap-1.5">
+                  <button
+                    type="button"
+                    onclick="selectPlayerGender('B', 'M')"
+                    class="brush-btn-pill px-3 py-1 text-xs font-bold ${
+                      state.players.B.gender === "M"
+                        ? "brush-wash-sage text-white"
+                        : "bg-white/60 text-[#6B615A]"
+                    }"
+                  >
+                    זכר
+                  </button>
+                  <button
+                    type="button"
+                    onclick="selectPlayerGender('B', 'F')"
+                    class="brush-btn-pill px-3 py-1 text-xs font-bold ${
+                      state.players.B.gender === "F"
+                        ? "brush-wash-sage text-white"
+                        : "bg-white/60 text-[#6B615A]"
+                    }"
+                  >
+                    נקבה
+                  </button>
+                </div>
+              </div>
+              <input
+                id="input-name-b"
+                type="text"
+                value="${state.players.B.rawName}"
+                placeholder="השם של צד ב׳..."
+                class="watercolor-input w-full px-3.5 py-2 text-sm font-bold text-[#2C2724] placeholder-[#9B8E84]"
+              />
+            </div>
+
+            <!-- בחירת שלב הקשר — שלושה ריבועים גדולים זה לצד זה -->
+            <div class="pt-1">
+              <div class="text-xs font-extrabold text-[#6B615A] mb-1.5 px-1">שלב הקשר:</div>
+              <div class="grid grid-cols-3 gap-2">
+                ${stages
+                  .map((st) => {
+                    const active = state.stageKey === st.key;
+                    return `
+                      <button
+                        type="button"
+                        onclick="selectStageKey('${st.key}')"
+                        class="brush-btn brush-btn-alt aspect-square w-full p-2.5 text-center flex flex-col items-center justify-center gap-1 ${
+                          active
+                            ? "brush-wash-terracotta text-white"
+                            : "brush-wash-soft-cream text-[#2C2724]"
+                        }"
+                      >
+                        <span class="font-serif-editorial font-black text-sm sm:text-base leading-tight">${st.label}</span>
+                        <span class="text-[10px] sm:text-[11px] leading-tight ${active ? "text-white/90" : "text-[#7A6F67]"}">${st.sub}</span>
+                      </button>
+                    `;
+                  })
+                  .join("")}
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-1">
+            <button
+              type="button"
+              onclick="startNewGame()"
+              class="brush-btn brush-wash-sage touch-action-btn w-full py-3.5 font-bold text-lg sm:text-xl text-white"
+            >
+              מתחילים לשחק
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * סרגל עליון פנימי בתוך הקלף עם תג הסוג וכפתור "החלף שאלה" גדול בצד
+     * =========================================================================
+     */
+    function renderCardSubHeader(tagText, tagColorClass) {
+      return `
+        <div class="w-full flex items-center justify-between gap-2 pt-0.5 shrink-0">
+          <span class="text-xs sm:text-sm font-extrabold tracking-wide ${tagColorClass}">
+            ${tagText}
+          </span>
+          <button
+            type="button"
+            onclick="swapCurrentQuestion()"
+            class="brush-btn brush-btn-pill swap-question-btn inline-flex items-center gap-1.5 font-bold text-[#5C4433] shrink-0"
+          >
+            <svg class="w-4 h-4 text-[#8A5A3C]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>החלף שאלה</span>
+          </button>
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * רינדור מסך המשחק לפי המצב הרנדומלי שנבחר לתור
+     * =========================================================================
+     */
+    function renderGameScreen() {
+      const me = getActivePlayerObj();
+      const partner = getPartnerPlayerObj();
+
+      // -----------------------------------------------------------------------
+      // מצב 1: שאלת שיחה רנדומלית (שאלה קלילה או צלילה לעומק) עם ציור צבעי מים גדול
+      // -----------------------------------------------------------------------
+      if (state.turnMode === "question") {
+        const isLight = state.selectedVibe === "light";
+        const tagColor = isLight ? "text-[#8A4636]" : "text-[#3F5946]";
+        const tagText = isLight ? "שאלה קלילה" : "צלילה לעומק";
+        const paintingHtml = WATERCOLOR_PAINTINGS[state.currentCard.icon] || WATERCOLOR_PAINTINGS.coffee;
+
+        const personalizedQ = personalizeText(state.currentCard.q, me, partner);
+        const personalizedFollowup = personalizeText(state.currentCard.followup, me, partner);
+
+        cardEl.innerHTML = `
+          <div class="animate-card flex flex-col justify-between h-full py-1">
+            ${renderCardSubHeader(tagText, tagColor)}
+
+            <div class="flex-1 flex flex-col items-center justify-center text-center px-1 my-auto overflow-y-auto custom-scroll">
+              <div class="mobile-painting-wrap -mb-2">
+                ${paintingHtml}
+              </div>
+
+              <h2 class="hero-question-text font-bold text-[#2C2724] max-w-sm">
+                ${animateWordsHtml(personalizedQ)}
+              </h2>
+
+              ${BRUSH_DIVIDER_SVG}
+
+              <p class="animate-slip-2 text-sm sm:text-base font-medium text-[#6B615A] max-w-xs leading-relaxed mt-1">
+                ${personalizedFollowup}
+              </p>
+            </div>
+
+            <div class="pt-1 shrink-0">
+              <button
+                type="button"
+                onclick="prepareNextTurn(true)"
+                class="brush-btn ${isLight ? "brush-wash-terracotta" : "brush-wash-sage"} touch-action-btn w-full py-3.5 font-bold text-lg sm:text-xl text-white"
+              >
+                לשאלה הבאה
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // מצב 2: משימת שיח ומחמאה פשוטה לדיבור בעל פה
+      // -----------------------------------------------------------------------
+      if (state.turnMode === "task") {
+        const paintingHtml = WATERCOLOR_PAINTINGS[state.currentCard.icon] || WATERCOLOR_PAINTINGS.compliment;
+        const personalizedTask = personalizeText(state.currentCard.q, me, partner);
+        const personalizedFollowup = personalizeText(state.currentCard.followup, me, partner);
+
+        cardEl.innerHTML = `
+          <div class="animate-card flex flex-col justify-between h-full py-1">
+            ${renderCardSubHeader("משימת שיח ומחמאה", "text-[#8A4450]")}
+
+            <div class="flex-1 flex flex-col items-center justify-center text-center px-1 my-auto overflow-y-auto custom-scroll">
+              <div class="mobile-painting-wrap -mb-2">
+                ${paintingHtml}
+              </div>
+
+              <h2 class="hero-question-text font-bold text-[#2C2724] max-w-sm">
+                ${animateWordsHtml(personalizedTask)}
+              </h2>
+
+              ${BRUSH_DIVIDER_SVG}
+
+              <p class="animate-slip-2 text-sm sm:text-base font-medium text-[#6B615A] max-w-xs leading-relaxed mt-1">
+                ${personalizedFollowup}
+              </p>
+            </div>
+
+            <div class="pt-1 shrink-0">
+              <button
+                type="button"
+                onclick="prepareNextTurn(true)"
+                class="brush-btn brush-wash-rose touch-action-btn w-full py-3.5 font-bold text-lg sm:text-xl text-white"
+              >
+                לשאלה הבאה
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // מצב 3: בול בפגיעה (ניחוש -> תשובה אמיתית -> חשיפה)
+      // -----------------------------------------------------------------------
+      if (state.turnMode === "guess") {
+        const card = state.currentCard;
+
+        if (state.guessStep === "guessing") {
+          const prompt = personalizeText(card.promptForGuesser, me, partner);
+          cardEl.innerHTML = `
+            <div class="animate-card flex flex-col justify-between h-full py-1">
+              ${renderCardSubHeader(`בול בפגיעה • ${me.name} מנחש/ת`, "text-[#8A6234]")}
+
+              <div class="flex-1 flex flex-col justify-center px-1 my-auto overflow-y-auto custom-scroll">
+                <h2 class="font-serif-editorial text-xl sm:text-2xl font-bold text-center text-[#2C2724] leading-snug mb-3">
+                  ${animateWordsHtml(prompt)}
+                </h2>
+
+                <div class="space-y-2">
+                  ${card.options
+                    .map(
+                      (opt, idx) => `
+                      <button
+                        type="button"
+                        onclick="submitGuesserChoice(${idx})"
+                        class="brush-btn brush-btn-alt brush-wash-soft-cream w-full px-4 py-3 text-right font-bold text-sm sm:text-base text-[#2C2724]"
+                      >
+                        ${opt}
+                      </button>
+                    `
+                    )
+                    .join("")}
+                </div>
+              </div>
+
+              <div class="text-center text-xs text-[#7A6F67] pt-1 shrink-0">
+                בחר/י מה לדעתך ${partner.name} יענה/תענה — ואז המסך יסתובב
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        if (state.guessStep === "answering") {
+          const prompt = personalizeText(card.promptForTarget, me, partner);
+          cardEl.innerHTML = `
+            <div class="animate-card flex flex-col justify-between h-full py-1">
+              ${renderCardSubHeader(`בול בפגיעה • התשובה של ${me.name}`, "text-[#3F5946]")}
+
+              <div class="flex-1 flex flex-col justify-center px-1 my-auto overflow-y-auto custom-scroll">
+                <div class="text-center text-xs font-bold text-[#8A6234] mb-1">
+                  ${partner.name} כבר ניחש/ה בחשאי — עכשיו האמת שלך:
+                </div>
+                <h2 class="font-serif-editorial text-xl sm:text-2xl font-bold text-center text-[#2C2724] leading-snug mb-3">
+                  ${animateWordsHtml(prompt)}
+                </h2>
+
+                <div class="space-y-2">
+                  ${card.options
+                    .map(
+                      (opt, idx) => `
+                      <button
+                        type="button"
+                        onclick="submitTargetChoice(${idx})"
+                        class="brush-btn brush-btn-alt brush-wash-soft-sage w-full px-4 py-3 text-right font-bold text-sm sm:text-base text-[#2C2724]"
+                      >
+                        ${opt}
+                      </button>
+                    `
+                    )
+                    .join("")}
+                </div>
+              </div>
+
+              <div class="text-center text-xs text-[#7A6F67] pt-1 shrink-0">
+                מיד לאחר הבחירה תיחשף ההשוואה ביניכם
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        // שלב חשיפה
+        const isMatch = state.guesserIndex === state.targetIndex;
+        const guesserText = card.options[state.guesserIndex];
+        const targetText = card.options[state.targetIndex];
+        const followup = personalizeText(card.followup, me, partner);
+
+        cardEl.innerHTML = `
+          <div class="animate-card flex flex-col justify-between h-full py-1">
+            ${renderCardSubHeader("בול בפגיעה • החשיפה", "text-[#8A4636]")}
+
+            <div class="flex-1 flex flex-col justify-center text-center px-1 my-auto overflow-y-auto custom-scroll">
+              <div class="animate-pigment-bloom mb-2">
+                <h2 class="font-serif-editorial text-2xl sm:text-3xl font-black ${
+                  isMatch ? "text-[#3F5946]" : "text-[#8A4636]"
+                }">
+                  ${isMatch ? "בול בפגיעה! קלעתם בול" : "כמעט! הנה ההזדמנות להפתיע"}
+                </h2>
+                ${BRUSH_DIVIDER_SVG}
+              </div>
+
+              <div class="space-y-2 text-right my-2">
+                <div class="animate-slip-1 brush-btn-pill brush-wash-soft-peach p-3">
+                  <div class="text-[11px] font-extrabold text-[#8A4636]">הניחוש של ${partner.name}:</div>
+                  <div class="font-bold text-sm sm:text-base text-[#2C2724] mt-0.5">${guesserText}</div>
+                </div>
+
+                <div class="animate-slip-2 brush-btn-pill brush-wash-soft-sage p-3">
+                  <div class="text-[11px] font-extrabold text-[#3F5946]">הבחירה האמיתית של ${me.name}:</div>
+                  <div class="font-bold text-sm sm:text-base text-[#2C2724] mt-0.5">${targetText}</div>
+                </div>
+              </div>
+
+              <p class="animate-slip-3 text-sm font-medium text-[#6B615A] mt-1">
+                ${followup}
+              </p>
+            </div>
+
+            <div class="pt-1 shrink-0">
+              <button
+                type="button"
+                onclick="prepareNextTurn(true)"
+                class="brush-btn brush-wash-terracotta touch-action-btn w-full py-3.5 font-bold text-lg sm:text-xl text-white"
+              >
+                לשאלה הבאה
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // מצב 4: סיבוב בזק — 10 שאלות × 5 שניות לכל שאלה
+      // -----------------------------------------------------------------------
+      if (state.turnMode === "blitz") {
+        if (state.blitzCompleted) {
+          cardEl.innerHTML = `
+            <div class="animate-card flex flex-col justify-between h-full py-1 text-center">
+              ${renderCardSubHeader("סיבוב בזק • הושלם", "text-[#8A6234]")}
+
+              <div class="flex-1 flex flex-col items-center justify-center px-2 my-auto">
+                <div class="animate-pigment-bloom mobile-painting-wrap -mb-2">
+                  ${WATERCOLOR_PAINTINGS.blitz}
+                </div>
+                <h2 class="font-serif-editorial text-2xl sm:text-3xl font-black text-[#2C2724]">
+                  ${animateWordsHtml(`כל הכבוד, ${me.name}!`)}
+                </h2>
+                ${BRUSH_DIVIDER_SVG}
+                <p class="animate-slip-2 text-sm sm:text-base text-[#6B615A] max-w-xs mt-1">
+                  עברתם 10 שאלות בזק בקצב מסחרר. איזו תשובה הכי הפתיעה את ${partner.name}?
+                </p>
+              </div>
+
+              <div class="pt-1 shrink-0">
+                <button
+                  type="button"
+                  onclick="prepareNextTurn(true)"
+                  class="brush-btn brush-wash-terracotta touch-action-btn w-full py-3.5 font-bold text-lg sm:text-xl text-white"
+                >
+                  לשאלה הבאה
+                </button>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const currentBlitzQ = state.blitzQuestions[state.blitzIndex];
+        const progressPct = Math.max(0, Math.min(100, (state.blitzTimeLeft / 5.0) * 100));
+
+        cardEl.innerHTML = `
+          <div class="animate-card flex flex-col justify-between h-full py-1">
+            ${renderCardSubHeader(`סיבוב בזק • שאלה ${state.blitzIndex + 1} מתוך 10`, "text-[#8A6234]")}
+
+            <div class="w-full pt-2 px-1 shrink-0">
+              <div class="flex items-center justify-between text-xs font-extrabold text-[#8A6234] mb-1">
+                <span>עונים מהר בלי לחשוב!</span>
+                <span id="blitz-seconds-label">${state.blitzTimeLeft.toFixed(1)} שנ׳</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[#EAE0D5] overflow-hidden">
+                <div
+                  id="blitz-bar-fill"
+                  class="h-full rounded-full bg-gradient-to-l from-[#D9826C] to-[#C89B54] transition-all duration-100"
+                  style="width: ${progressPct}%"
+                ></div>
+              </div>
+            </div>
+
+            <div class="flex-1 flex flex-col items-center justify-center text-center px-2 my-auto">
+              <div class="mobile-painting-wrap -mb-3">
+                ${WATERCOLOR_PAINTINGS.blitz}
+              </div>
+              <h2 class="hero-blitz-text font-black text-[#2C2724]">
+                ${animateWordsHtml(currentBlitzQ, true)}
+              </h2>
+            </div>
+
+            <div class="pt-1 shrink-0">
+              <button
+                type="button"
+                onclick="advanceBlitzQuestion()"
+                class="brush-btn brush-wash-terracotta touch-action-btn w-full py-3.5 font-bold text-lg sm:text-xl text-white"
+              >
+                לשאלה הבאה
+              </button>
+            </div>
+          </div>
+        `;
+
+        startBlitzTimer();
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // מצב 5: קלף הפתעה (טוויסט)
+      // -----------------------------------------------------------------------
+      if (state.turnMode === "twist") {
+        const twist = state.currentCard;
+        const paintingHtml = WATERCOLOR_PAINTINGS[twist.icon] || WATERCOLOR_PAINTINGS.us;
+        const personalizedQ = personalizeText(twist.q, me, partner);
+        const personalizedRule = personalizeText(twist.rule, me, partner);
+
+        const mins = String(Math.floor(state.twoMinTimeLeft / 60)).padStart(2, "0");
+        const secs = String(state.twoMinTimeLeft % 60).padStart(2, "0");
+
+        cardEl.innerHTML = `
+          <div class="animate-card flex flex-col justify-between h-full py-1">
+            ${renderCardSubHeader(twist.badge, "text-[#3F5946]")}
+
+            <div class="flex-1 flex flex-col items-center justify-center text-center px-1 my-auto overflow-y-auto custom-scroll">
+              <div class="mobile-painting-wrap -mb-2">
+                ${paintingHtml}
+              </div>
+
+              <h2 class="hero-question-text font-bold text-[#2C2724] max-w-sm">
+                ${animateWordsHtml(personalizedQ)}
+              </h2>
+
+              ${BRUSH_DIVIDER_SVG}
+
+              <p class="animate-slip-2 text-sm sm:text-base font-medium text-[#6B615A] max-w-xs mt-1">
+                ${personalizedRule}
+              </p>
+
+              ${
+                twist.type === "two_minutes"
+                  ? `
+                  <div class="mt-3 flex items-center justify-center gap-3">
+                    <span id="two-min-display" class="font-serif-editorial text-2xl font-black text-[#3F5946]">
+                      ${mins}:${secs}
+                    </span>
+                    <button
+                      type="button"
+                      onclick="toggleTwoMinuteTimer()"
+                      class="brush-btn brush-btn-pill brush-wash-soft-sage px-4 py-1.5 text-xs font-extrabold text-[#3F5946]"
+                    >
+                      ${state.twoMinRunning ? "עצור טיימר" : "הפעל 2 דקות"}
+                    </button>
+                  </div>
+                `
+                  : ""
+              }
+            </div>
+
+            <div class="pt-1 shrink-0">
+              <button
+                type="button"
+                onclick="prepareNextTurn(true)"
+                class="brush-btn brush-wash-sage touch-action-btn w-full py-3.5 font-bold text-lg sm:text-xl text-white"
+              >
+                לשאלה הבאה
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * לוגיקת אינטראקציה עבור בול בפגיעה, סיבוב בזק וטיימר שתי דקות
+     * =========================================================================
+     */
+    function submitGuesserChoice(idx) {
+      state.guesserIndex = idx;
+      state.guessStep = "answering";
+      state.activePlayer = state.activePlayer === "A" ? "B" : "A";
+      setFacingPlayer(state.activePlayer);
+      updateUnifiedTopBar();
+      renderGameScreen();
+    }
+
+    function submitTargetChoice(idx) {
+      state.targetIndex = idx;
+      state.guessStep = "revealed";
+      renderGameScreen();
+    }
+
+    function startBlitzTimer() {
+      if (state.blitzInterval) clearInterval(state.blitzInterval);
+
+      state.blitzInterval = setInterval(() => {
+        state.blitzTimeLeft = Math.max(0, state.blitzTimeLeft - 0.1);
+
+        const labelEl = document.getElementById("blitz-seconds-label");
+        const barEl = document.getElementById("blitz-bar-fill");
+        if (labelEl) labelEl.textContent = `${state.blitzTimeLeft.toFixed(1)} שנ׳`;
+        if (barEl) barEl.style.width = `${(state.blitzTimeLeft / 5.0) * 100}%`;
+
+        if (state.blitzTimeLeft <= 0.05) {
+          advanceBlitzQuestion();
+        }
+      }, 100);
+    }
+
+    function advanceBlitzQuestion() {
+      if (state.blitzInterval) {
+        clearInterval(state.blitzInterval);
+        state.blitzInterval = null;
+      }
+
+      if (state.blitzIndex + 1 < state.blitzQuestions.length) {
+        state.blitzIndex += 1;
+        state.blitzTimeLeft = 5.0;
+        renderGameScreen();
+      } else {
+        state.blitzCompleted = true;
+        renderGameScreen();
+      }
+    }
+
+    function toggleTwoMinuteTimer() {
+      if (state.twoMinRunning) {
+        clearInterval(state.twoMinInterval);
+        state.twoMinInterval = null;
+        state.twoMinRunning = false;
+        renderGameScreen();
+        return;
+      }
+
+      state.twoMinRunning = true;
+      state.twoMinInterval = setInterval(() => {
+        if (state.twoMinTimeLeft > 0) {
+          state.twoMinTimeLeft -= 1;
+          const disp = document.getElementById("two-min-display");
+          if (disp) {
+            const m = String(Math.floor(state.twoMinTimeLeft / 60)).padStart(2, "0");
+            const s = String(state.twoMinTimeLeft % 60).padStart(2, "0");
+            disp.textContent = `${m}:${s}`;
+          }
+        } else {
+          clearInterval(state.twoMinInterval);
+          state.twoMinInterval = null;
+          state.twoMinRunning = false;
+          renderGameScreen();
+        }
+      }, 1000);
+      renderGameScreen();
+    }
+
+    /**
+     * =========================================================================
+     * רינדור מסך סיכום הערב
+     * =========================================================================
+     */
+    function renderSummaryScreen() {
+      const total = state.history.length;
+      const light = state.history.filter((h) => h.vibe === "light").length;
+      const deep = state.history.filter((h) => h.vibe === "deep").length;
+
+      const rawClosing = CLOSING_QUESTIONS[Math.floor(Math.random() * CLOSING_QUESTIONS.length)];
+      const closingQ = rawClosing
+        .replace(/\{p1\}/g, state.players.A.name)
+        .replace(/\{p2\}/g, state.players.B.name);
+
+      cardEl.innerHTML = `
+        <div class="animate-card flex flex-col justify-between h-full py-2 px-1 text-center">
+          <div class="pt-1">
+            <span class="text-xs font-extrabold tracking-widest text-[#3F5946]">סיכום הערב</span>
+            <h2 class="font-serif-editorial text-2xl sm:text-3xl font-black text-[#2C2724] mt-0.5">
+              ${animateWordsHtml(`${state.players.A.name} ו-${state.players.B.name}`)}
+            </h2>
+            ${BRUSH_DIVIDER_SVG}
+          </div>
+
+          <div class="animate-slip-1 grid grid-cols-3 gap-2 my-1">
+            <div class="brush-btn-pill brush-wash-soft-cream p-2.5">
+              <div class="font-serif-editorial text-2xl font-black text-[#8A6234]">${total}</div>
+              <div class="text-[11px] font-bold text-[#6B615A] mt-0.5">נושאי שיחה</div>
+            </div>
+            <div class="brush-btn-pill brush-wash-soft-peach p-2.5">
+              <div class="font-serif-editorial text-2xl font-black text-[#8A4636]">${light}</div>
+              <div class="text-[11px] font-bold text-[#6B615A] mt-0.5">רגעים קלילים</div>
+            </div>
+            <div class="brush-btn-pill brush-wash-soft-sage p-2.5">
+              <div class="font-serif-editorial text-2xl font-black text-[#3F5946]">${deep}</div>
+              <div class="text-[11px] font-bold text-[#6B615A] mt-0.5">צלילות עומק</div>
+            </div>
+          </div>
+
+          <div class="animate-slip-2 brush-btn brush-wash-soft-cream p-3.5">
+            <div class="text-xs font-extrabold text-[#8A6234] mb-1">שאלת סיום לדרך הביתה</div>
+            <p class="font-serif-editorial text-lg sm:text-xl font-bold text-[#2C2724] leading-snug">
+              ${closingQ}
+            </p>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <button
+              type="button"
+              onclick="backToStart()"
+              class="brush-btn brush-wash-terracotta touch-action-btn w-full py-3.5 font-bold text-lg text-white"
+            >
+              ערב חדש
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderHomeScreen();
+    });
+  </script>
+</body>
+</html>
