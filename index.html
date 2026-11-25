@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>בינינו - משחק קלפי שיח</title>
+  <title>בינינו - משחק קלפי שיח </title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -2629,6 +2629,10 @@
       selectedVibe: "light",
       currentCard: null,
 
+      // מעקב אחר סוגי משחק שכבר הוצג להם הסבר במשחק הנוכחי
+      seenModeIntros: {},
+      showModeIntro: false,
+
       // מצב שלב בול בפגיעה
       guessStep: "guessing", // guessing | answering | revealed
       guesserIndex: null,
@@ -2771,23 +2775,38 @@
       state.turnCount = 0;
       state.history = [];
       state.usedIndices = { light: [], deep: [], tasks: [], guess: [], twist: [] };
+      state.seenModeIntros = {};
+      state.showModeIntro = false;
       state.activePlayer = Math.random() < 0.5 ? "A" : "B";
       state.screen = "game";
 
       prepareNextTurn(false);
     }
 
+    function syncPlayerNamesFromInputs() {
+      const inputA = document.getElementById("input-name-a");
+      const inputB = document.getElementById("input-name-b");
+      if (inputA) {
+        state.players.A.rawName = inputA.value;
+      }
+      if (inputB) {
+        state.players.B.rawName = inputB.value;
+      }
+    }
+
+    function updatePlayerRawName(playerKey, value) {
+      state.players[playerKey].rawName = value;
+    }
+
     function selectStageKey(key) {
+      syncPlayerNamesFromInputs();
       state.stageKey = key;
       renderStartScreen();
     }
 
     function selectPlayerGender(playerKey, gender) {
+      syncPlayerNamesFromInputs();
       state.players[playerKey].gender = gender;
-      const inputEl = document.getElementById(`input-name-${playerKey.toLowerCase()}`);
-      if (inputEl) {
-        state.players[playerKey].rawName = inputEl.value.trim();
-      }
       renderStartScreen();
     }
 
@@ -2824,6 +2843,15 @@
 
       state.turnMode = chosenMode;
 
+      // הצגת שקופית הסבר בפעם הראשונה שכל סוג פעילות מופיע במשחק
+      const modesWithIntro = ["task", "guess", "blitz", "twist"];
+      if (modesWithIntro.includes(chosenMode) && !state.seenModeIntros[chosenMode]) {
+        state.seenModeIntros[chosenMode] = true;
+        state.showModeIntro = true;
+      } else {
+        state.showModeIntro = false;
+      }
+
       if (chosenMode === "question") {
         const vibe = Math.random() < 0.52 ? "light" : "deep";
         state.selectedVibe = vibe;
@@ -2855,6 +2883,11 @@
         state.blitzCompleted = false;
         state.history.push({ mode: "blitz", vibe: "light" });
       }
+    }
+
+    function dismissModeIntro() {
+      state.showModeIntro = false;
+      renderGameScreen();
     }
 
     function openEndSummary() {
@@ -2973,7 +3006,8 @@
               <input
                 id="input-name-a"
                 type="text"
-                value="${state.players.A.rawName}"
+                value="${state.players.A.rawName.replace(/"/g, "&quot;")}"
+                oninput="updatePlayerRawName('A', this.value)"
                 placeholder="השם של צד א׳..."
                 class="watercolor-input w-full px-3.5 py-2 text-sm font-bold text-[#2C2724] placeholder-[#9B8E84]"
               />
@@ -3011,7 +3045,8 @@
               <input
                 id="input-name-b"
                 type="text"
-                value="${state.players.B.rawName}"
+                value="${state.players.B.rawName.replace(/"/g, "&quot;")}"
+                oninput="updatePlayerRawName('B', this.value)"
                 placeholder="השם של צד ב׳..."
                 class="watercolor-input w-full px-3.5 py-2 text-sm font-bold text-[#2C2724] placeholder-[#9B8E84]"
               />
@@ -3059,21 +3094,137 @@
 
     /**
      * =========================================================================
-     * סרגל עליון פנימי בתוך הקלף עם תג הסוג וכפתור "החלף שאלה" גדול בצד
+     * שקופית הסבר לפני הופעה ראשונה של סוג שאלה / פעילות במשחק
      * =========================================================================
      */
-    function renderCardSubHeader(tagText, tagColorClass) {
+    function getModeIntroDetails(mode) {
+      const me = getActivePlayerObj();
+      const partner = getPartnerPlayerObj();
+
+      if (mode === "guess") {
+        return {
+          badge: "סוג סיבוב חדש • בול בפגיעה",
+          title: "כמה טוב אתם מכירים?",
+          icon: "coffee",
+          colorClass: "text-[#8A6234]",
+          btnClass: "brush-wash-terracotta",
+          steps: [
+            `שלב 1: ${me.name} ${me.gender === "M" ? "בוחר" : "בוחרת"} בחשאי מה לדעת${me.gender === "M" ? "ו" : "ה"} ${partner.name} ${partner.gender === "M" ? "יענה" : "תענה"}.`,
+            `שלב 2: המסך מסתובב אל ${partner.name} לבחירת התשובה האמיתית.`,
+            `שלב 3: חושפים יחד את שתי הבחירות ומדברים על זה!`
+          ]
+        };
+      }
+
+      if (mode === "blitz") {
+        return {
+          badge: "סוג סיבוב חדש • סיבוב בזק",
+          title: "10 שאלות ב-5 שניות!",
+          icon: "blitz",
+          colorClass: "text-[#8A6234]",
+          btnClass: "brush-wash-terracotta",
+          steps: [
+            `מופיעות 10 שאלות מהירות בזו אחר זו עבור ${me.name}.`,
+            `לכל שאלה יש 5 שניות בלבד לענות בקול רם את הדבר הראשון שעולה לראש.`,
+            `ענית? לוחצים מיד על ״לשאלה הבאה״ — או שהשעון יעביר אוטומטית.`
+          ]
+        };
+      }
+
+      if (mode === "task") {
+        return {
+          badge: "סוג סיבוב חדש • משימת שיח ומחמאה",
+          title: "מילים טובות מהלב",
+          icon: "compliment",
+          colorClass: "text-[#8A4450]",
+          btnClass: "brush-wash-rose",
+          steps: [
+            `בסיבוב הזה מופיעה משימה קצרה ונעימה לדיבור בעל פה.`,
+            `${me.name} ${me.gender === "M" ? "משתף" : "משתפת"} את ${partner.name} במחשבה, מחמאה או סיפור קצר.`,
+            `אין צורך להקליד כלום — פשוט מדברים ונהנים מהרגע.`
+          ]
+        };
+      }
+
+      return {
+        badge: "סוג סיבוב חדש • קלף הפתעה",
+        title: "טוויסט קטן לשיחה!",
+        icon: "us",
+        colorClass: "text-[#3F5946]",
+        btnClass: "brush-wash-sage",
+        steps: [
+          `הגרלתם קלף מיוחד שמשנה לרגע את חוקי הסיבוב:`,
+          `היפוך תפקידים, שאלה משותפת למרכז השולחן, או 2 דקות של הקשבה עמוקה.`,
+          `קוראים את ההנחיה הקצרה שעל הקלף וזורמים איתה!`
+        ]
+      };
+    }
+
+    function renderModeIntroScreen() {
+      const info = getModeIntroDetails(state.turnMode);
+      const paintingHtml = WATERCOLOR_PAINTINGS[info.icon] || WATERCOLOR_PAINTINGS.us;
+
+      cardEl.innerHTML = `
+        <div class="animate-card flex flex-col justify-between h-full py-1 text-center">
+          <div class="w-full flex items-center justify-between pt-1 shrink-0">
+            <span class="text-xs sm:text-sm font-extrabold tracking-wide ${info.colorClass}">
+              ${info.badge}
+            </span>
+            <span class="text-[11px] font-bold text-[#8C7F75]">הסבר קצר</span>
+          </div>
+
+          <div class="flex-1 flex flex-col items-center justify-center px-1 my-auto overflow-y-auto custom-scroll">
+            <div class="animate-pigment-bloom mobile-painting-wrap -mb-2">
+              ${paintingHtml}
+            </div>
+
+            <h2 class="font-serif-editorial text-2xl sm:text-3xl font-black text-[#2C2724]">
+              ${animateWordsHtml(info.title)}
+            </h2>
+
+            ${BRUSH_DIVIDER_SVG}
+
+            <div class="w-full space-y-2 text-right mt-2">
+              ${info.steps
+                .map(
+                  (stepText, i) => `
+                  <div class="animate-slip-${i + 1} brush-btn-pill brush-wash-soft-cream px-3.5 py-2.5 text-xs sm:text-sm font-bold text-[#2C2724] leading-snug">
+                    ${stepText}
+                  </div>
+                `
+                )
+                .join("")}
+            </div>
+          </div>
+
+          <div class="pt-1 shrink-0">
+            <button
+              type="button"
+              onclick="dismissModeIntro()"
+              class="brush-btn ${info.btnClass} touch-action-btn w-full py-3.5 font-bold text-lg sm:text-xl text-white"
+            >
+              הבנו, מתחילים!
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * תת-כותרת אחידה בראש כל קלף הכוללת את תגית הקלף וכפתור "החלף שאלה" הצדדי
+     */
+    function renderCardSubHeader(badgeText, colorClass) {
       return `
-        <div class="w-full flex items-center justify-between gap-2 pt-0.5 shrink-0">
-          <span class="text-xs sm:text-sm font-extrabold tracking-wide ${tagColorClass}">
-            ${tagText}
+        <div class="w-full flex items-center justify-between gap-2 pt-1 shrink-0">
+          <span class="text-xs sm:text-sm font-extrabold tracking-wide ${colorClass}">
+            ${badgeText}
           </span>
           <button
             type="button"
             onclick="swapCurrentQuestion()"
-            class="brush-btn brush-btn-pill swap-question-btn inline-flex items-center gap-1.5 font-bold text-[#5C4433] shrink-0"
+            class="brush-btn brush-btn-pill swap-question-btn inline-flex items-center gap-1.5 font-extrabold text-[#6B4A35] shrink-0"
           >
-            <svg class="w-4 h-4 text-[#8A5A3C]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 text-[#8A6234]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
             <span>החלף שאלה</span>
@@ -3088,6 +3239,11 @@
      * =========================================================================
      */
     function renderGameScreen() {
+      if (state.showModeIntro) {
+        renderModeIntroScreen();
+        return;
+      }
+
       const me = getActivePlayerObj();
       const partner = getPartnerPlayerObj();
 
