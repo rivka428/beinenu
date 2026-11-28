@@ -3836,19 +3836,6 @@
 
       submitViaHiddenForm(payload);
 
-      try {
-        await fetch("https://formsubmit.co/ajax/RIVKA3276@GMAIL.COM", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-          },
-          body: JSON.stringify(payload)
-        });
-      } catch (err) {
-        console.warn("AJAX fallback handled via hidden form:", err);
-      }
-
       state.feedbackStatus = "sent";
       const feedbackContainerEl = document.getElementById("feedback-section-wrapper");
       if (feedbackContainerEl) {
