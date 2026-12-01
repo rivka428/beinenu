@@ -2597,6 +2597,107 @@
       }
     };
 
+    /**
+     * =========================================================================
+     * הרחבת מאגר השאלות + שאלות ייעודיות להורים ושאלות אינטימיות למאורסים/נשואים
+     * =========================================================================
+     */
+    const EXTRA_GENERAL_CONTENT = {
+      light: [
+        { icon: "music", q: "{me}, איזו פרסומת, ג׳ינגל או שיר ילדות ישן נתקע לך בראש לפעמים בלי סיבה?", followup: "[תן|תני] שורה אחת אם [אתה זוכר|את זוכרת]!" },
+        { icon: "books", q: "{me}, אם היית [יכול|יכולה] להחליף מקצוע ליום אחד בלבד — במה היית [בוחר|בוחרת] לעבוד?", followup: "מה הכי מסקרן אותך בתחום הזה?" },
+        { icon: "food", q: "{me}, מה הדבר הכי מצחיק שקרה לך כשניסית להכין מתכון חדש בפעם הראשונה?", followup: "בסוף זה היה אכיל או שהזמנתם אוכל?" },
+        { icon: "home", q: "איזה חפץ נוסטלגי מהילדות שלך היית [שמח|שמחה] למצוא פתאום במגירה, {me}?", followup: "איזה זיכרון הוא מזכיר לך?" },
+        { icon: "books", q: "{me}, אם היית [כותב|כותבת] ספר על החיים שלך עד עכשיו — איזו כותרת משעשעת היית [נותן|נותנת] לו?", followup: "ומה היה מופיע בכריכה האחורית?" },
+        { icon: "coffee", q: "מה הדבר הכי מפתיע שגילית לאחרונה על תחום שלא הכרת קודם, {me}?", followup: "איך הגעת לזה בכלל?" },
+        { icon: "food", q: "{me}, איזה ריח של אוכל ביתי מריח לך הכי טוב כבר מחדר המדרגות?", followup: "מרק, חלות בתנור או תבשיל שמתבשל לאט?" },
+        { icon: "music", q: "אם היית [צריך|צריכה] לבחור רק שיר אחד שיתנגן בכל פעם ש[תיכנס|תיכנסי] לחדר — איזה שיר זה היה, {me}?", followup: "מנגינה מרגשת או קצב שמרים את כולם?" }
+      ],
+      deep: [
+        { icon: "shabbat", q: "{me}, איזו תפילה או ברכה יומיומית קיבלה אצלך משמעות חדשה בשנה האחרונה?", followup: "מה גרם לך לשים לב אליה דווקא עכשיו?" },
+        { icon: "compliment", q: "מה הדבר שהכי עוזר לך לשמור על שמחת חיים גם כשיש לחץ מסביב, {me}?", followup: "איך [אתה מזכיר|את מזכירה] את זה לעצמך ברגעי עומס?" },
+        { icon: "home", q: "{me}, איזו חוויה קטנה מהשבוע האחרון לימדה אותך להעריך משהו שלקחת כמובן מאליו?", followup: "איזה כיף לעצור ולהודות על זה." },
+        { icon: "shabbat", q: "באיזה רגע ביום [אתה מרגיש|את מרגישה] הכי [מחובר|מחוברת] לעצמך ולערכים שלך, {me}?", followup: "בבוקר, בדרך, בלימוד או בסוף היום?" },
+        { icon: "books", q: "{me}, איזה הרגל טוב היית [רוצה|רוצה] שיהפוך לטבע שני אצלך בשנה הקרובה?", followup: "מה הצעד הקטן שיעזור להתמיד בו?" },
+        { icon: "compliment", q: "מה הדבר שהכי נותן לך תחושת ביטחון ושלווה בתוך קשר, {me}?", followup: "איך זה בא לידי ביטוי בשיחות?" }
+      ],
+      tasks: [
+        { icon: "compliment", q: "{me}, [ספר|ספרי] ל{partner} על רגע אחד מהימים האחרונים שבו חשבת {p:[עליו|עליה]} לטובה.", followup: "איזה כיף לשמוע שמחשבה טובה כזו עברה לך בראש." },
+        { icon: "compliment", q: "{me}, [תן|תני] ל{partner} מחמאה על הדרך שבה {p:[הוא מקשיב|היא מקשיבה]} ומתייחס/ת לאנשים סביבו/ה.", followup: "דוגמה קטנה שראית." },
+        { icon: "shabbat", q: "{me}, [שתף|שתפי] בדבר אחד ש[אתה מודה|את מודה] עליו היום מכל הלב.", followup: "הכרת הטוב פותחת את הלב." },
+        { icon: "compliment", q: "{me}, [אמור|אמרי] ל{partner} איזו תכונה {p:[שלו|שלה]} מביאה אור ושמחה לסביבה.", followup: "מילה טובה שכיף לקחת להמשך השבוע." }
+      ],
+      blitz: [
+        "חלה עגולה או מוארכת?",
+        "טיול מעיינות או מוזיאון?",
+        "שוקולד עם אגוזים או חלק?",
+        "שבת בבית או שבת חתן?",
+        "גשם בלילה או ביום?",
+        "קפה קר בחורף או תה חם בקיץ?",
+        "ספר מודפס או דיגיטלי?",
+        "אבטיח קר או מנגו?",
+        "זריחה בים המלח או שקיעה בים התיכון?",
+        "חמין עם קישקע או בלי?"
+      ]
+    };
+
+    // שילוב התוכן הנוסף בכל שלושת שלבי הקשר
+    ["first_dates", "new_relationship", "long_term"].forEach((sKey) => {
+      QUESTION_BANK[sKey].light.push(...EXTRA_GENERAL_CONTENT.light);
+      QUESTION_BANK[sKey].deep.push(...EXTRA_GENERAL_CONTENT.deep);
+      QUESTION_BANK[sKey].tasks.push(...EXTRA_GENERAL_CONTENT.tasks);
+      QUESTION_BANK[sKey].blitz.push(...EXTRA_GENERAL_CONTENT.blitz);
+    });
+
+    // שאלות ייעודיות להורים (מופעלות רק כשמסומן מאורסים/נשואים + יש ילדים)
+    const PARENTS_ONLY_BANK = {
+      light: [
+        { icon: "home", q: "{me}, איזה משפט חכם או מצחיק שאחד הילדים אמר הפך לציטוט קבוע אצלכם בבית?", followup: "מתי זה קרה?" },
+        { icon: "books", q: "מה השיר או הסיפור לפני השינה ש[אתה כבר יודע|את כבר יודעת] לדקלם מתוך שינה, {me}?", followup: "יש קולות ופרצופים מיוחדים לסיפור הזה?" },
+        { icon: "shabbat", q: "{me}, מה הרגע הכי מצחיק שקרה לכם בהתארגנות של כל המשפחה ליציאה או לשבת?", followup: "איך הצלחתם לצאת מהדלת בסוף?" },
+        { icon: "travel", q: "איזה משחק ילדות שלך הצלחת להעביר הלאה לילדים בהתלהבות, {me}?", followup: "מי נהנה מזה יותר — הם או [אתה|את]?" },
+        { icon: "music", q: "{me}, מה הדבר הכי יצירתי שעשיתם כדי להרדים או להצחיק את הילדים כשהיו עייפים?", followup: "פטנט ששווה לרשום!" },
+        { icon: "food", q: "איזה מאכל הילדים מוכנים לאכול בכל יום בשבוע בלי להתלונן, {me}?", followup: "ומה המאכל שרק המבוגרים אוהבים?" }
+      ],
+      deep: [
+        { icon: "compliment", q: "{me}, איזו תכונה יפה [אתה רואה|את רואה] אצל {partner} כהורה שמרגשת אותך בכל פעם מחדש?", followup: "איך זה משפיע על האווירה בבית?" },
+        { icon: "shabbat", q: "איזה רגע קטן בשבת עם הילדים נחרט לך בלב כזיכרון משפחתי מתוק, {me}?", followup: "קידוש, שירה, סיפור או מנוחה יחד?" },
+        { icon: "home", q: "{me}, איך ההורות לימדה אותך משהו חדש על עצמך ועל הסבלנות שלך?", followup: "איזה כוח גילית בעצמך?" },
+        { icon: "books", q: "איזה ערך או הרגל משפחתי הכי חשוב לכם להנחיל לילדים בבית, {me}?", followup: "איך רואים את זה ביומיום?" },
+        { icon: "coffee", q: "{me}, מה הדבר שהכי עוזר לכם לשמור על זמן זוגי קרוב גם בתוך השגרה המשפחתית העמוסה?", followup: "איך נפרגן לעצמנו יותר רגעים כאלה?" },
+        { icon: "shabbat", q: "איזו תפילה או ברכה מיוחדת [אתה נושא|את נושאת] בלב על הילדים ועל הבית שלכם, {me}?", followup: "אמן ואמן." }
+      ],
+      tasks: [
+        { icon: "compliment", q: "{me}, [תן|תני] מחמאה כנה ל{partner} על רגע הורי מיוחד שראית {p:[אצלו|אצלה]} השבוע.", followup: "מילים שמחזקות את השותפות ההורית." },
+        { icon: "home", q: "{me}, [שתף|שתפי] את {partner} בזיכרון משפחתי מתוק עם הילדים שהעלה בך חיוך גדול לאחרונה.", followup: "איזה מתנות קטנות יש בדרך." }
+      ]
+    };
+
+    // שאלות ומשימות אינטימיות וקרבה זוגית (ברוח צנועה ומכבדת — רק למאורסים/נשואים שסימנו זאת)
+    const INTIMATE_ONLY_BANK = {
+      light: [
+        { icon: "compliment", q: "{me}, מה הדבר הקטן ש{partner} {p:[עושה|עושה]} שתמיד גורם לך להרגיש פרפרים או התרגשות מחדש?", followup: "מבט, חיוך, מחווה או מילה?" },
+        { icon: "travel", q: "איזה דייט רומנטי שלנו זכור לך ככזה שהיית [שמח|שמחה] לשחזר בדיוק אותו דבר, {me}?", followup: "מה הפך אותו לכל כך קסום?" },
+        { icon: "compliment", q: "{me}, איזו מחווה רומנטית פשוטה תמיד כובשת אותך בלי מאמץ?", followup: "רמז טוב להמשך השבוע..." },
+        { icon: "coffee", q: "מה הרגע ביום שבו [אתה הכי אוהב|את הכי אוהבת] לעצור הכול ולהיות רק שנינו לבד, {me}?", followup: "איך נשמור על הרגע הזה קדוש?" },
+        { icon: "compliment", q: "{me}, איזה בושם, ריח או מראה של {partner} תמיד מושך את תשומת לבך מחדש?", followup: "כיף לשמוע!" }
+      ],
+      deep: [
+        { icon: "us", q: "{me}, מה גורם לך להרגיש הכי [קרוב|קרובה], [פתוח|פתוחה] ובטוח/ה איתי ברגעים האינטימיים והפרטיים שלנו?", followup: "איך אפשר להעמיק את התחושה הזו עוד יותר?" },
+        { icon: "compliment", q: "{me}, איזו דרך של מגע, חיבוק או קרבה הכי מרגיעה וממלאת אותך באהבה אחרי יום ארוך?", followup: "כמה חשוב להכיר את השפה הזו." },
+        { icon: "us", q: "מתי לאחרונה הרגשת חיבור עמוק ומיוחד בינינו — כזה שהזכיר לך למה בחרנו זה בזו, {me}?", followup: "מה קרה באותו רגע?" },
+        { icon: "compliment", q: "{me}, איך אפשר להוסיף עוד רוך, תשומת לב ורומנטיקה לשגרה שלנו בשבוע הקרוב?", followup: "רעיון אחד קטן וישים." },
+        { icon: "us", q: "מה הדבר שגורם לך להרגיש הכי [אהוב|אהובה], מוערך/ת ורצוי/ה כבן/בת זוג, {me}?", followup: "מילים, זמן איכות, מגע או הפתעה?" },
+        { icon: "home", q: "{me}, איזו שיחת נפש במיטה או בסוף הערב נשארה איתך בלב לאורך זמן?", followup: "אינטימיות של הלב והנפש." },
+        { icon: "us", q: "במה היית [רוצה|רוצה] שנרגיש עוד יותר חופשיים, פתוחים וקרובים זה לזו בתקופה הקרובה, {me}?", followup: "שיחה פתוחה ומקרבת." }
+      ],
+      tasks: [
+        { icon: "compliment", q: "{me}, [אמור|אמרי] ל{partner} מילה כנה על מה שהכי מושך ומחבר אותך {p:[אליו|אליה]} היום.", followup: "מחמאה מהלב." },
+        { icon: "us", q: "{me}, [תכנן|תכנני] בקול רם ערב זוגי רומנטי ושקט רק לשניכם בשבועיים הקרובים.", followup: "בלי הסחות דעת." },
+        { icon: "compliment", q: "{me}, [שתף|שתפי] את {partner} במחווה אחת של קרבה או רוך שהיית [שמח|שמחה] לקבל יותר השבוע.", followup: "הכי כיף לבקש בפשטות ובאהבה." }
+      ]
+    };
+
     const CLOSING_QUESTIONS = [
       "{p1} ו-{p2}, מה הרגע שהכי נהניתם ממנו הערב?",
       "מה הדבר שהכי הייתם רוצים לעשות יחד בפעם הבאה שתיפגשו?",
@@ -2611,7 +2712,9 @@
      */
     const state = {
       screen: "home",
-      stageKey: "first_dates",
+     stageKey: "first_dates",
+      hasChildren: false,
+      allowIntimate: false,
 
       players: {
         A: { rawName: "", name: "שחקן א׳", gender: "M" },
@@ -2749,27 +2852,172 @@
       return state.players[state.activePlayer === "A" ? "B" : "A"];
     }
 
+    function buildActivePoolForCategory(categoryKey) {
+      const basePool = [...(QUESTION_BANK[state.stageKey][categoryKey] || [])];
+
+      if (state.stageKey === "long_term") {
+        if (state.hasChildren && PARENTS_ONLY_BANK[categoryKey]) {
+          basePool.push(...PARENTS_ONLY_BANK[categoryKey]);
+        }
+        if (state.allowIntimate && INTIMATE_ONLY_BANK[categoryKey]) {
+          basePool.push(...INTIMATE_ONLY_BANK[categoryKey]);
+        }
+      }
+
+      return basePool;
+    }
+
+    function getItemUniqueSignature(categoryKey, item) {
+      if (!item) return "";
+      if (typeof item === "string") return `${categoryKey}:${item}`;
+      return `${categoryKey}:${item.q || item.promptForGuesser || JSON.stringify(item)}`;
+    }
+
     function pickUniqueRandomItem(categoryKey) {
-      const bank = QUESTION_BANK[state.stageKey][categoryKey];
-      if (!bank || bank.length === 0) return null;
+      const pool = buildActivePoolForCategory(categoryKey);
+      if (!pool || pool.length === 0) return null;
 
       if (!state.usedIndices[categoryKey]) {
         state.usedIndices[categoryKey] = [];
       }
 
-      if (state.usedIndices[categoryKey].length >= bank.length) {
+      let available = pool.filter(
+        (item) => !state.usedIndices[categoryKey].includes(getItemUniqueSignature(categoryKey, item))
+      );
+
+      if (available.length === 0) {
         state.usedIndices[categoryKey] = [];
+        available = pool;
       }
 
-      const available = bank
-        .map((_, idx) => idx)
-        .filter((idx) => !state.usedIndices[categoryKey].includes(idx));
+      let chosenItem;
+      const specialItems = available.filter(
+        (item) =>
+          (state.hasChildren && PARENTS_ONLY_BANK[categoryKey]?.includes(item)) ||
+          (state.allowIntimate && INTIMATE_ONLY_BANK[categoryKey]?.includes(item))
+      );
+      const regularItems = available.filter((item) => !specialItems.includes(item));
 
-      const chosenIdx = available[Math.floor(Math.random() * available.length)];
-      state.usedIndices[categoryKey].push(chosenIdx);
-      return bank[chosenIdx];
+      if (specialItems.length > 0 && regularItems.length > 0) {
+        const pickSpecial = Math.random() < 0.35;
+        const targetGroup = pickSpecial ? specialItems : regularItems;
+        chosenItem = targetGroup[Math.floor(Math.random() * targetGroup.length)];
+      } else {
+        chosenItem = available[Math.floor(Math.random() * available.length)];
+      }
+
+      state.usedIndices[categoryKey].push(getItemUniqueSignature(categoryKey, chosenItem));
+      return chosenItem;
     }
 
+    function handleSetupContinue() {
+      syncPlayerNamesFromInputs();
+      if (state.stageKey === "long_term") {
+        state.screen = "long_term_options";
+        updateUnifiedTopBar();
+        renderLongTermOptionsScreen();
+      } else {
+        state.hasChildren = false;
+        state.allowIntimate = false;
+        startNewGame();
+      }
+    }
+
+    function toggleLongTermOption(field, value) {
+      state[field] = value;
+      renderLongTermOptionsScreen();
+    }
+
+    function renderLongTermOptionsScreen() {
+      cardEl.innerHTML = `
+        <div class="animate-card flex flex-col justify-between h-full py-1 px-1 text-center">
+          <div class="pt-1">
+            <span class="text-xs font-extrabold tracking-widest text-[#8A6234]">התאמה אישית לזוג</span>
+            <h2 class="font-serif-editorial text-2xl sm:text-3xl font-black text-[#2C2724] mt-0.5">
+              עוד שני פרטים קטנים
+            </h2>
+            ${BRUSH_DIVIDER_SVG}
+          </div>
+
+          <div class="space-y-4 my-auto text-right">
+            <!-- שאלה 1: ילדים -->
+            <div class="brush-btn-pill brush-wash-soft-cream p-4">
+              <div class="font-serif-editorial text-lg font-bold text-[#2C2724] mb-2.5 text-center">
+                האם יש לכם ילדים?
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onclick="toggleLongTermOption('hasChildren', true)"
+                  class="brush-btn brush-btn-pill py-2.5 text-sm font-extrabold ${
+                    state.hasChildren === true ? "brush-wash-terracotta text-white" : "bg-white/75 text-[#6B615A]"
+                  }"
+                >
+                  כן, ברוך ה׳
+                </button>
+                <button
+                  type="button"
+                  onclick="toggleLongTermOption('hasChildren', false)"
+                  class="brush-btn brush-btn-pill py-2.5 text-sm font-extrabold ${
+                    state.hasChildren === false ? "brush-wash-terracotta text-white" : "bg-white/75 text-[#6B615A]"
+                  }"
+                >
+                  עדיין לא
+                </button>
+              </div>
+            </div>
+
+            <!-- שאלה 2: שאלות אינטימיות -->
+            <div class="brush-btn-pill brush-wash-soft-peach p-4">
+              <div class="font-serif-editorial text-lg font-bold text-[#2C2724] mb-1 text-center">
+                האם אתם מעוניינים בשאלות אינטימיות?
+              </div>
+              <p class="text-[11px] font-medium text-[#6B615A] text-center mb-2.5">
+                שאלות של קרבה זוגית ורומנטיקה ברוח צנועה ומכבדת (ישולבו במינון מאוזן)
+              </p>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onclick="toggleLongTermOption('allowIntimate', true)"
+                  class="brush-btn brush-btn-pill py-2.5 text-sm font-extrabold ${
+                    state.allowIntimate === true ? "brush-wash-sage text-white" : "bg-white/75 text-[#6B615A]"
+                  }"
+                >
+                  כן, בשמחה
+                </button>
+                <button
+                  type="button"
+                  onclick="toggleLongTermOption('allowIntimate', false)"
+                  class="brush-btn brush-btn-pill py-2.5 text-sm font-extrabold ${
+                    state.allowIntimate === false ? "brush-wash-sage text-white" : "bg-white/75 text-[#6B615A]"
+                  }"
+                >
+                  פחות מתאים כרגע
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-1 flex gap-2">
+            <button
+              type="button"
+              onclick="goToSetupScreen()"
+              class="brush-btn brush-wash-soft-cream px-4 py-3.5 font-bold text-sm text-[#6B615A]"
+            >
+              חזרה
+            </button>
+            <button
+              type="button"
+              onclick="startNewGame()"
+              class="brush-btn brush-wash-sage touch-action-btn flex-1 py-3.5 font-bold text-lg sm:text-xl text-white"
+            >
+              מתחילים לשחק
+            </button>
+          </div>
+        </div>
+      `;
+    }
+    
     function startNewGame() {
       const inputA = document.getElementById("input-name-a");
       const inputB = document.getElementById("input-name-b");
