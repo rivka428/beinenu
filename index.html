@@ -8,13 +8,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Frank+Ruhl+Libre:wght@500;700;900&display=swap" rel="stylesheet" />
-  <script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "zjm6lxlv2k");
-</script>
   <style>
     /* =========================================================================
        פלטת צבעי מים חמימה וטקסטורת נייר כותנה ללא שום מסגרות או גבולות
@@ -221,6 +214,29 @@
       border: none !important;
       border-radius: 180px 16px 190px 18px / 18px 190px 16px 180px;
       background: rgba(255, 252, 247, 0.78);
+      user-select: text;
+    }
+
+    .watercolor-textarea {
+      border: none !important;
+      border-radius: 24px 14px 22px 16px / 16px 22px 14px 24px;
+      background: rgba(255, 252, 247, 0.82);
+      user-select: text;
+      resize: none;
+    }
+
+    /* כוכבי דירוג אינטראקטיביים */
+    .star-rating-btn {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease;
+      cursor: pointer;
+    }
+
+    .star-rating-btn:hover {
+      transform: scale(1.12);
+    }
+
+    .star-rating-btn:active {
+      transform: scale(0.92);
     }
 
     /* =========================================================================
@@ -366,6 +382,17 @@
       animation: swayBotanical 3.8s ease-in-out infinite;
       transform-origin: center bottom;
     }
+
+    @keyframes pulseStageHeart {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.13); }
+    }
+
+    .svg-stage-pulse {
+      animation: pulseStageHeart 2.8s ease-in-out infinite;
+      transform-origin: center;
+    }
+
     /* גופן גדול ומרווח לשאלות מותאם בדיוק לגובה מסך טלפון ללא גלילה מיותרת */
     .hero-question-text {
       font-family: 'Frank Ruhl Libre', serif;
@@ -438,9 +465,9 @@
     <rect width="100%" height="100%" filter="url(#paper-texture)" />
   </svg>
 
-<!-- iframe נסתר לשליחת טפסים ברקע ללא ריענון העמוד -->
+  <!-- iframe נסתר לשליחת טפסים ברקע ללא ריענון העמוד -->
   <iframe name="hidden-feedback-iframe" id="hidden-feedback-iframe" style="display:none;" aria-hidden="true"></iframe>
-  
+
   <!-- מעטפת המשחק מותאמת למובייל במרכז השולחן ללא מסגרות -->
   <div id="app-shell" class="mobile-app-frame relative w-full max-w-md mx-auto flex flex-col justify-between overflow-hidden z-10">
 
@@ -742,7 +769,7 @@
           },
           {
             icon: "food",
-            q: "{me}, אם היית [פותח|פותחת] מסעדה כשרה — מה הייתה מנת הדגל בתפריט?",
+            q: "{me}, אם היית [פותח|פותחת] מסעדה כשרה למהדרין — מה הייתה מנת הדגל בתפריט?",
             followup: "בשרי מושקע, חלבי מפנק או בכלל מאפייה שכונתית?"
           },
           {
@@ -993,6 +1020,11 @@
             icon: "compliment",
             q: "{me}, [תן|תני] מחמאה כנה ומדויקת ל{partner} על משהו ששמת לב אליו היום.",
             followup: "פרט קטן באופי, בהומור, בשיחה או באווירה ש{partner} {p:[מביא|מביאה]}."
+          },
+          {
+            icon: "coffee",
+            q: "{me}, [ספר|ספרי] ל{partner} מה היה הרושם הראשוני שלך, ומה גילית מאז.",
+            followup: "מה הכי הפתיע אותך לטובה?"
           },
           {
             icon: "compliment",
@@ -2641,7 +2673,6 @@
       ]
     };
 
-    // שילוב התוכן הנוסף בכל שלושת שלבי הקשר
     ["first_dates", "new_relationship", "long_term"].forEach((sKey) => {
       QUESTION_BANK[sKey].light.push(...EXTRA_GENERAL_CONTENT.light);
       QUESTION_BANK[sKey].deep.push(...EXTRA_GENERAL_CONTENT.deep);
@@ -2649,7 +2680,6 @@
       QUESTION_BANK[sKey].blitz.push(...EXTRA_GENERAL_CONTENT.blitz);
     });
 
-    // שאלות ייעודיות להורים (מופעלות רק כשמסומן מאורסים/נשואים + יש ילדים)
     const PARENTS_ONLY_BANK = {
       light: [
         { icon: "home", q: "{me}, איזה משפט חכם או מצחיק שאחד הילדים אמר הפך לציטוט קבוע אצלכם בבית?", followup: "מתי זה קרה?" },
@@ -2673,7 +2703,6 @@
       ]
     };
 
-    // שאלות ומשימות אינטימיות וקרבה זוגית (ברוח צנועה ומכבדת — רק למאורסים/נשואים שסימנו זאת)
     const INTIMATE_ONLY_BANK = {
       light: [
         { icon: "compliment", q: "{me}, מה הדבר הקטן ש{partner} {p:[עושה|עושה]} שתמיד גורם לך להרגיש פרפרים או התרגשות מחדש?", followup: "מבט, חיוך, מחווה או מילה?" },
@@ -2712,7 +2741,7 @@
      */
     const state = {
       screen: "home",
-     stageKey: "first_dates",
+      stageKey: "first_dates",
       hasChildren: false,
       allowIntimate: false,
 
@@ -2730,38 +2759,34 @@
         deep: [],
         tasks: [],
         guess: [],
-        twist: []
+        twist: [],
+        blitz: []
       },
 
-      turnMode: "question", // question | task | guess | blitz | twist
+      turnMode: "question",
       selectedVibe: "light",
       currentCard: null,
 
-      // מעקב אחר סוגי משחק שכבר הוצג להם הסבר במשחק הנוכחי
       seenModeIntros: {},
       showModeIntro: false,
 
-      // מצב שלב בול בפגיעה
-      guessStep: "guessing", // guessing | answering | revealed
+      guessStep: "guessing",
       guesserIndex: null,
       targetIndex: null,
 
-      // מצב סיבוב בזק (10 שאלות × 5 שניות)
       blitzQuestions: [],
       blitzIndex: 0,
       blitzTimeLeft: 5.0,
       blitzInterval: null,
       blitzCompleted: false,
 
-      // טיימר שתי דקות על השולחן
       twoMinTimeLeft: 120,
       twoMinInterval: null,
       twoMinRunning: false,
 
-      // מצב משוב ודירוג בעמוד סיום הערב
       feedbackRating: 0,
       feedbackComment: "",
-      feedbackStatus: "idle" // idle | sending | sent | error
+      feedbackStatus: "idle"
     };
 
     const stageEl = document.getElementById("rotating-stage");
@@ -2807,7 +2832,7 @@
 
       topBarEl.classList.remove("hidden");
 
-      if (state.screen === "start") {
+      if (state.screen === "start" || state.screen === "long_term_options") {
         headerUnifiedStatus.textContent = "בינינו • פרטי הערב";
         headerTurnDot.className = "w-2.5 h-2.5 rounded-full bg-[#D9826C] shrink-0";
         headerGameActions.classList.add("hidden");
@@ -2829,7 +2854,7 @@
       const isA = state.activePlayer === "A";
       headerUnifiedStatus.textContent = `המסך פונה אל ${me.name}`;
       headerTurnDot.className = `w-2.5 h-2.5 rounded-full shrink-0 animate-pulse ${
-        isA ? "bg-[#D9826C]" : "bg-[#6E8F76]"
+        isA ? "bg-[#6E8F76]" : "bg-[#D9826C]"
       }`;
       headerGameActions.classList.remove("hidden");
       headerGameActions.classList.add("flex");
@@ -2899,7 +2924,23 @@
       const regularItems = available.filter((item) => !specialItems.includes(item));
 
       if (specialItems.length > 0 && regularItems.length > 0) {
-        const pickSpecial = Math.random() < 0.35;
+        // בקרת פרופורציה של 40% לשאלות ילדים/אינטימיות לעומת 60% שאלות רגילות
+        const targetSpecialRatio = 0.40;
+        const usedSpecialCount = (state.usedIndices[categoryKey] || []).filter((sig) =>
+          specialItems.some((sp) => getItemUniqueSignature(categoryKey, sp) === sig)
+        ).length;
+        const totalUsedInCategory = (state.usedIndices[categoryKey] || []).length;
+        const currentRatio = totalUsedInCategory > 0 ? usedSpecialCount / totalUsedInCategory : 0;
+
+        let pickSpecial;
+        if (currentRatio < targetSpecialRatio - 0.05) {
+          pickSpecial = Math.random() < 0.65;
+        } else if (currentRatio > targetSpecialRatio + 0.05) {
+          pickSpecial = Math.random() < 0.15;
+        } else {
+          pickSpecial = Math.random() < targetSpecialRatio;
+        }
+
         const targetGroup = pickSpecial ? specialItems : regularItems;
         chosenItem = targetGroup[Math.floor(Math.random() * targetGroup.length)];
       } else {
@@ -3017,13 +3058,12 @@
         </div>
       `;
     }
-    
-    function startNewGame() {
-      const inputA = document.getElementById("input-name-a");
-      const inputB = document.getElementById("input-name-b");
 
-      const rawA = inputA ? inputA.value.trim() : state.players.A.rawName;
-      const rawB = inputB ? inputB.value.trim() : state.players.B.rawName;
+    function startNewGame() {
+      syncPlayerNamesFromInputs();
+
+      const rawA = state.players.A.rawName.trim();
+      const rawB = state.players.B.rawName.trim();
 
       state.players.A.rawName = rawA;
       state.players.B.rawName = rawB;
@@ -3032,7 +3072,7 @@
 
       state.turnCount = 0;
       state.history = [];
-      state.usedIndices = { light: [], deep: [], tasks: [], guess: [], twist: [] };
+      state.usedIndices = { light: [], deep: [], tasks: [], guess: [], twist: [], blitz: [] };
       state.seenModeIntros = {};
       state.showModeIntro = false;
       state.feedbackRating = 0;
@@ -3097,14 +3137,12 @@
       const modes = ["question", "question", "task", "guess", "twist", "blitz"];
       let chosenMode = modes[Math.floor(Math.random() * modes.length)];
 
-      // מניעת חזרה מיידית על בזק או טוויסט פעמיים ברצף
       if ((chosenMode === "blitz" || chosenMode === "twist") && state.turnMode === chosenMode) {
         chosenMode = Math.random() < 0.6 ? "question" : "task";
       }
 
       state.turnMode = chosenMode;
 
-      // הצגת שקופית הסבר בפעם הראשונה שכל סוג פעילות מופיע במשחק
       const modesWithIntro = ["task", "guess", "blitz", "twist"];
       if (modesWithIntro.includes(chosenMode) && !state.seenModeIntros[chosenMode]) {
         state.seenModeIntros[chosenMode] = true;
@@ -3133,12 +3171,25 @@
         state.twoMinRunning = false;
         state.history.push({ mode: "twist", vibe: "deep" });
       } else if (chosenMode === "blitz") {
-        const pool = [...QUESTION_BANK[state.stageKey].blitz];
-        for (let i = pool.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [pool[i], pool[j]] = [pool[j], pool[i]];
+        if (!state.usedIndices.blitz) {
+          state.usedIndices.blitz = [];
         }
-        state.blitzQuestions = pool.slice(0, 10);
+        const allBlitz = [...QUESTION_BANK[state.stageKey].blitz];
+        let availableBlitz = allBlitz.filter((q) => !state.usedIndices.blitz.includes(q));
+
+        if (availableBlitz.length < 10) {
+          state.usedIndices.blitz = [];
+          availableBlitz = allBlitz;
+        }
+
+        for (let i = availableBlitz.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [availableBlitz[i], availableBlitz[j]] = [availableBlitz[j], availableBlitz[i]];
+        }
+
+        const chosenTen = availableBlitz.slice(0, 10);
+        state.usedIndices.blitz.push(...chosenTen);
+        state.blitzQuestions = chosenTen;
         state.blitzIndex = 0;
         state.blitzTimeLeft = 5.0;
         state.blitzCompleted = false;
@@ -3222,9 +3273,41 @@
      */
     function renderStartScreen() {
       const stages = [
-        { key: "first_dates", label: "דייטים ראשונים", sub: "היכרות נעימה, קלילות ועומק" },
-        { key: "new_relationship", label: "היכרות מתקדמת", sub: "חיבור, חלומות ובניית קשר" },
-        { key: "long_term", label: "מאורסים / נשואים", sub: "הוקרה, הומור ושיח מהלב" }
+        {
+          key: "first_dates",
+          label: "דייטים ראשונים",
+          sub: "היכרות נעימה, קלילות ועומק",
+          animSvg: `
+            <svg class="w-8 h-7 mx-auto mb-0.5 svg-sway" viewBox="0 0 36 30" fill="none" aria-hidden="true">
+              <path d="M18 26C18 19 14 14 9 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M18 26C18 18 22 13 27 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <ellipse cx="9" cy="10" rx="4.5" ry="2.5" transform="rotate(-25 9 10)" fill="currentColor" fill-opacity="0.75"/>
+              <ellipse cx="27" cy="9" rx="4.5" ry="2.5" transform="rotate(25 27 9)" fill="currentColor" fill-opacity="0.75"/>
+            </svg>
+          `
+        },
+        {
+          key: "new_relationship",
+          label: "היכרות מתקדמת",
+          sub: "חיבור, חלומות ובניית קשר",
+          animSvg: `
+            <svg class="w-8 h-7 mx-auto mb-0.5 svg-stage-pulse" viewBox="0 0 36 30" fill="none" aria-hidden="true">
+              <circle cx="14" cy="15" r="7.5" stroke="currentColor" stroke-width="2.2" stroke-opacity="0.85"/>
+              <circle cx="22" cy="15" r="7.5" stroke="currentColor" stroke-width="2.2" stroke-opacity="0.85"/>
+            </svg>
+          `
+        },
+        {
+          key: "long_term",
+          label: "מאורסים / נשואים",
+          sub: "הוקרה, הומור ושיח מהלב",
+          animSvg: `
+            <svg class="w-8 h-7 mx-auto mb-0.5 svg-float" viewBox="0 0 36 30" fill="none" aria-hidden="true">
+              <path d="M7 15L18 6L29 15V25H7V15Z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
+              <path d="M18 19.5C18 19.5 14.5 17 14.5 14.8C14.5 13.6 15.5 12.8 16.6 12.8C17.3 12.8 17.8 13.2 18 13.7C18.2 13.2 18.7 12.8 19.4 12.8C20.5 12.8 21.5 13.6 21.5 14.8C21.5 17 18 19.5 18 19.5Z" fill="currentColor" fill-opacity="0.85"/>
+            </svg>
+          `
+        }
       ];
 
       cardEl.innerHTML = `
@@ -3235,17 +3318,17 @@
           </div>
 
           <div class="space-y-2.5 my-auto">
-            <!-- שחקן א׳ -->
-            <div class="brush-btn-pill brush-wash-soft-peach p-3">
+            <!-- שחקן א׳ (ירוק מרווה) -->
+            <div class="brush-btn-pill brush-wash-soft-sage p-3">
               <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="text-xs font-extrabold text-[#8A4636]">צד א׳ (קרוב לתחתית המסך)</span>
+                <span class="text-xs font-extrabold text-[#3F5946]">צד א׳ (קרוב לתחתית המסך)</span>
                 <div class="flex gap-1.5">
                   <button
                     type="button"
                     onclick="selectPlayerGender('A', 'M')"
                     class="brush-btn-pill px-3 py-1 text-xs font-bold ${
                       state.players.A.gender === "M"
-                        ? "brush-wash-terracotta text-white"
+                        ? "brush-wash-sage text-white"
                         : "bg-white/60 text-[#6B615A]"
                     }"
                   >
@@ -3256,7 +3339,7 @@
                     onclick="selectPlayerGender('A', 'F')"
                     class="brush-btn-pill px-3 py-1 text-xs font-bold ${
                       state.players.A.gender === "F"
-                        ? "brush-wash-terracotta text-white"
+                        ? "brush-wash-sage text-white"
                         : "bg-white/60 text-[#6B615A]"
                     }"
                   >
@@ -3270,21 +3353,21 @@
                 value="${state.players.A.rawName.replace(/"/g, "&quot;")}"
                 oninput="updatePlayerRawName('A', this.value)"
                 placeholder="השם של צד א׳..."
-                class="watercolor-input w-full px-3.5 py-2 text-sm font-bold text-[#2C2724] placeholder-[#9B8E84]"
+                class="watercolor-input w-full px-3.5 py-2.5 text-base sm:text-lg font-bold text-[#2C2724] placeholder-[#9B8E84]"
               />
             </div>
 
-            <!-- שחקן ב׳ -->
-            <div class="brush-btn-pill brush-wash-soft-sage p-3">
+            <!-- שחקן ב׳ (כתום טרקוטה) -->
+            <div class="brush-btn-pill brush-wash-soft-peach p-3">
               <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="text-xs font-extrabold text-[#3F5946]">צד ב׳ (מולך מעבר לשולחן)</span>
+                <span class="text-xs font-extrabold text-[#8A4636]">צד ב׳ (מולך מעבר לשולחן)</span>
                 <div class="flex gap-1.5">
                   <button
                     type="button"
                     onclick="selectPlayerGender('B', 'M')"
                     class="brush-btn-pill px-3 py-1 text-xs font-bold ${
                       state.players.B.gender === "M"
-                        ? "brush-wash-sage text-white"
+                        ? "brush-wash-terracotta text-white"
                         : "bg-white/60 text-[#6B615A]"
                     }"
                   >
@@ -3295,7 +3378,7 @@
                     onclick="selectPlayerGender('B', 'F')"
                     class="brush-btn-pill px-3 py-1 text-xs font-bold ${
                       state.players.B.gender === "F"
-                        ? "brush-wash-sage text-white"
+                        ? "brush-wash-terracotta text-white"
                         : "bg-white/60 text-[#6B615A]"
                     }"
                   >
@@ -3309,11 +3392,11 @@
                 value="${state.players.B.rawName.replace(/"/g, "&quot;")}"
                 oninput="updatePlayerRawName('B', this.value)"
                 placeholder="השם של צד ב׳..."
-                class="watercolor-input w-full px-3.5 py-2 text-sm font-bold text-[#2C2724] placeholder-[#9B8E84]"
+                class="watercolor-input w-full px-3.5 py-2.5 text-base sm:text-lg font-bold text-[#2C2724] placeholder-[#9B8E84]"
               />
             </div>
 
-            <!-- בחירת שלב הקשר — שלושה ריבועים גדולים זה לצד זה -->
+            <!-- בחירת שלב הקשר — שלושה ריבועים גדולים זה לצד זה עם אנימציה -->
             <div class="pt-1">
               <div class="text-xs font-extrabold text-[#6B615A] mb-1.5 px-1">שלב הקשר:</div>
               <div class="grid grid-cols-3 gap-2">
@@ -3324,12 +3407,15 @@
                       <button
                         type="button"
                         onclick="selectStageKey('${st.key}')"
-                        class="brush-btn brush-btn-alt aspect-square w-full p-2.5 text-center flex flex-col items-center justify-center gap-1 ${
+                        class="brush-btn brush-btn-alt aspect-square w-full p-2 text-center flex flex-col items-center justify-center gap-0.5 ${
                           active
                             ? "brush-wash-terracotta text-white"
                             : "brush-wash-soft-cream text-[#2C2724]"
                         }"
                       >
+                        <div class="${active ? "text-white" : "text-[#8A6234]"}">
+                          ${st.animSvg}
+                        </div>
                         <span class="font-serif-editorial font-black text-sm sm:text-base leading-tight">${st.label}</span>
                         <span class="text-[10px] sm:text-[11px] leading-tight ${active ? "text-white/90" : "text-[#7A6F67]"}">${st.sub}</span>
                       </button>
@@ -3343,10 +3429,10 @@
           <div class="pt-1">
             <button
               type="button"
-              onclick="startNewGame()"
+              onclick="handleSetupContinue()"
               class="brush-btn brush-wash-sage touch-action-btn w-full py-3.5 font-bold text-lg sm:text-xl text-white"
             >
-              מתחילים לשחק
+              ${state.stageKey === "long_term" ? "המשך להתאמה אישית" : "מתחילים לשחק"}
             </button>
           </div>
         </div>
@@ -3957,7 +4043,7 @@
       renderGameScreen();
     }
 
-/**
+    /**
      * =========================================================================
      * לוגיקת דירוג 5 כוכבים (עם מספרים 1..5) ועדכון חלק ללא ריפרש/הבהוב
      * =========================================================================
@@ -4084,6 +4170,19 @@
 
       submitViaHiddenForm(payload);
 
+      try {
+        await fetch("https://formsubmit.co/ajax/RIVKA3276@GMAIL.COM", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        console.warn("AJAX fallback handled via hidden form:", err);
+      }
+
       state.feedbackStatus = "sent";
       const feedbackContainerEl = document.getElementById("feedback-section-wrapper");
       if (feedbackContainerEl) {
@@ -4099,6 +4198,32 @@
         `;
       } else {
         renderSummaryScreen();
+      }
+    }
+
+    function copyGameShareLink() {
+      const shareUrl = "https://rivka428.github.io/beinenu/?v=2";
+      const btnTextEl = document.getElementById("share-link-btn-text");
+      const textArea = document.createElement("textarea");
+      textArea.value = `שיחקנו הערב ב״בינינו״ — משחק קלפי שיח זוגי מהמם! ממליצים בחום:\n${shareUrl}`;
+      textArea.style.position = "fixed";
+      textArea.style.opacity = "0";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+
+      try {
+        document.execCommand("copy");
+        if (btnTextEl) {
+          btnTextEl.textContent = "הקישור הועתק! שלחו לחברים";
+          setTimeout(() => {
+            btnTextEl.textContent = "נהניתם? העתיקו קישור לשיתוף עם חברים";
+          }, 3000);
+        }
+      } catch (err) {
+        console.warn("Copy failed:", err);
+      } finally {
+        document.body.removeChild(textArea);
       }
     }
 
@@ -4126,7 +4251,7 @@
               type="button"
               onclick="setFeedbackRating(${num})"
               aria-label="דירוג ${num} כוכבים"
-              class="flex flex-col items-center px-1.5 py-0.5 transition-transform active:scale-90 cursor-pointer"
+              class="star-rating-btn flex flex-col items-center px-1.5 py-0.5"
             >
               <span
                 id="star-num-${num}"
@@ -4179,8 +4304,7 @@
               rows="2"
               oninput="updateFeedbackComment(this.value)"
               placeholder="רוצים לשתף רגע שאהבתם או רעיון לשיפור? (אופציונלי)"
-              style="user-select: text; resize: none; background: rgba(255, 252, 247, 0.85); border-radius: 18px;"
-              class="w-full px-3 py-2 text-xs font-semibold text-[#2C2724] placeholder-[#9B8E84]"
+              class="watercolor-textarea w-full px-3 py-2 text-xs font-semibold text-[#2C2724] placeholder-[#9B8E84]"
             >${state.feedbackComment.replace(/</g, "&lt;")}</textarea>
 
             <button
@@ -4234,7 +4358,18 @@
             ${feedbackBlockHtml}
           </div>
 
-          <div class="pt-1 shrink-0">
+          <div class="pt-1 shrink-0 flex flex-col gap-2">
+            <button
+              type="button"
+              onclick="copyGameShareLink()"
+              class="brush-btn brush-btn-pill brush-wash-soft-cream w-full py-2.5 px-4 inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold text-[#6B4A35]"
+            >
+              <svg class="w-4 h-4 text-[#8A6234] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span id="share-link-btn-text">נהניתם? העתיקו קישור לשיתוף עם חברים</span>
+            </button>
+
             <button
               type="button"
               onclick="backToStart()"
